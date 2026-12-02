@@ -20,12 +20,12 @@
 
     formatIDR: function (value) {
       var num = Math.round(Math.abs(Number(value) || 0));
-      return 'Rp ' + num.toLocaleString('id-ID');
+      return 'Rp\u00A0' + num.toLocaleString('id-ID');
     },
 
     formatSignedIDR: function (value) {
       var n = Math.round(Number(value) || 0);
-      var prefix = n < 0 ? '-Rp ' : 'Rp ';
+      var prefix = n < 0 ? '-Rp\u00A0' : 'Rp\u00A0';
       return prefix + Math.abs(n).toLocaleString('id-ID');
     },
 
@@ -512,6 +512,137 @@
     });
   }
 
+  function detectNumberUnit(input) {
+    var labelEl = null;
+    if (input.id) {
+      labelEl = document.querySelector('label[for="' + input.id + '"]');
+    }
+    if (!labelEl && input.closest) {
+      var group = input.closest('.form-group');
+      if (group) labelEl = group.querySelector('label');
+    }
+    var labelText = labelEl ? (labelEl.textContent || '') : '';
+
+    if (/\(\s*rp\s*\)/i.test(labelText)) {
+      return { prefix: 'Rp\u00A0', suffix: '' };
+    }
+    if (/\(\s*km\/tahun\s*\)/i.test(labelText)) {
+      return { prefix: '', suffix: ' km/tahun' };
+    }
+    var effMatch = labelText.match(/\(\s*(km\/l(?:iter)?|km\/kwh)\s*\)/i);
+    if (effMatch) {
+      return { prefix: '', suffix: ' ' + effMatch[1] };
+    }
+    if (/\(\s*km\s*\)/i.test(labelText) || /odometer/i.test(labelText)) {
+      return { prefix: '', suffix: ' km' };
+    }
+    if (/\(\s*%\s*\/\s*tahun\s*\)/i.test(labelText)) {
+      return { prefix: '', suffix: '% / tahun' };
+    }
+    if (/\(\s*%\s*\)/i.test(labelText)) {
+      return { prefix: '', suffix: '%' };
+    }
+    return { prefix: '', suffix: '' };
+  }
+
+  function initNumberInputPreviews() {
+    var updaters = [];
+    var nativeDescriptor = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+
+    function attachToInput(input) {
+      if (!input || input.getAttribute('data-rm-num-preview') === '1') return;
+      input.setAttribute('data-rm-num-preview', '1');
+
+      var previewEl = document.createElement('div');
+      previewEl.className = 'number-preview-hint';
+      previewEl.setAttribute('aria-live', 'polite');
+
+      var prefixLabel = document.createElement('span');
+      prefixLabel.textContent = 'Terbaca:';
+
+      var valueEl = document.createElement('span');
+      valueEl.className = 'number-preview-value';
+
+      previewEl.appendChild(prefixLabel);
+      previewEl.appendChild(valueEl);
+      input.insertAdjacentElement('afterend', previewEl);
+
+      var updatePreview = function () {
+        var raw = String(input.value == null ? '' : input.value).trim();
+        if (raw === '') {
+          previewEl.hidden = true;
+          return;
+        }
+        var normalized = raw.replace(',', '.');
+        var num = Number(normalized);
+        if (!isFinite(num) || isNaN(num)) {
+          previewEl.hidden = true;
+          return;
+        }
+        var formatted = num.toLocaleString('id-ID', { maximumFractionDigits: 6 });
+        var unit = detectNumberUnit(input);
+        valueEl.textContent = unit.prefix + formatted + unit.suffix;
+        previewEl.hidden = false;
+      };
+
+      if (nativeDescriptor && nativeDescriptor.get && nativeDescriptor.set) {
+        try {
+          Object.defineProperty(input, 'value', {
+            configurable: true,
+            get: function () {
+              return nativeDescriptor.get.call(this);
+            },
+            set: function (val) {
+              nativeDescriptor.set.call(this, val);
+              updatePreview();
+            }
+          });
+        } catch (e) {
+          // Ignore if browser disallows redefining value on input
+        }
+      }
+
+      input.addEventListener('input', updatePreview);
+      input.addEventListener('change', updatePreview);
+      input.addEventListener('keyup', updatePreview);
+
+      updaters.push(updatePreview);
+      updatePreview();
+    }
+
+    function scan(root) {
+      var scope = root && root.querySelectorAll ? root : document;
+      if (root && root.matches && root.matches('input[type="number"]')) {
+        attachToInput(root);
+      }
+      scope.querySelectorAll('input[type="number"]').forEach(attachToInput);
+    }
+
+    scan(document);
+
+    // Refresh units/previews when preset/fuel selects or buttons update fields
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.tagName === 'SELECT') {
+        updaters.forEach(function (fn) { fn(); });
+      }
+    });
+
+    if ('MutationObserver' in window && document.body) {
+      var obs = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var added = mutations[i].addedNodes;
+          if (!added || !added.length) continue;
+          for (var j = 0; j < added.length; j++) {
+            if (added[j].nodeType === 1) {
+              scan(added[j]);
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var menuButton = document.getElementById('mobile-menu-toggle');
     var mobileDrawer = document.getElementById('mobile-nav-drawer');
@@ -524,6 +655,7 @@
       });
     }
 
+    initNumberInputPreviews();
     initInertiaScroll();
     initScrollProgressBar();
     initScrollReveal();
