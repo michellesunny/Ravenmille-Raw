@@ -68,6 +68,8 @@ html {
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 78px;
+  overflow-x: clip;
 }
 
 html.rm-inertia-scroll {
@@ -79,7 +81,7 @@ body {
   font-family: var(--font-sans);
   background-color: var(--bg-canvas);
   color: var(--color-ink);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -149,6 +151,12 @@ button, input, select, textarea {
   background-size: 22px 22px;
 }
 
+@media (max-width: 768px) {
+  .halftone-bg {
+    background-attachment: scroll;
+  }
+}
+
 /* ==========================================================================
    Layout & Containers
    ========================================================================== */
@@ -207,10 +215,24 @@ button, input, select, textarea {
   .container-utama {
     padding: 0 16px;
   }
+  .halaman-konten {
+    padding-top: 20px;
+    padding-bottom: 48px;
+    gap: 20px;
+  }
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .halaman-konten {
+    padding-top: 16px;
+    padding-bottom: 40px;
+    gap: 16px;
   }
 }
 
@@ -388,10 +410,12 @@ button, input, select, textarea {
 .mobile-drawer {
   display: none;
   border-top: 1px solid rgba(15, 23, 42, 0.07);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  padding: 16px 24px 20px;
+  padding: 12px 16px 18px;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
 }
 
 .mobile-drawer.is-open {
@@ -405,12 +429,15 @@ button, input, select, textarea {
 }
 
 .mobile-drawer-links .nav-link {
-  padding: 12px 12px;
-  border-radius: 10px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
 }
 
 .mobile-drawer-links .nav-link.is-active {
-  background: rgba(22, 36, 71, 0.07);
+  background: rgba(22, 36, 71, 0.08);
 }
 
 .mobile-drawer-links .nav-link::after {
@@ -431,6 +458,20 @@ button, input, select, textarea {
   }
   .mobile-menu-btn {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header-inner {
+    height: 58px;
+  }
+  .brand-logo-img {
+    height: 36px;
+    max-width: 145px;
+  }
+  .mobile-menu-btn {
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -593,6 +634,24 @@ button, input, select, textarea {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10), inset 0 1px 0 #ffffff;
 }
 
+.kartu-gelap .segmented-control {
+  background-color: rgba(15, 29, 56, 0.88);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.kartu-gelap .segmented-btn {
+  color: #cbd5e1;
+}
+
+.kartu-gelap .segmented-btn:hover {
+  color: #ffffff;
+}
+
+.kartu-gelap .segmented-btn.is-active {
+  background-color: #ffffff;
+  color: var(--color-navy);
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -638,6 +697,7 @@ button, input, select, textarea {
    Cards, Typography & Metadata (Frosted Glass & Zero-Pill Discipline)
    ========================================================================== */
 .kartu-utama {
+  min-width: 0;
   background-color: var(--bg-surface);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -648,6 +708,7 @@ button, input, select, textarea {
 }
 
 .kartu-sekunder {
+  min-width: 0;
   background-color: var(--bg-surface-muted);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
@@ -658,6 +719,7 @@ button, input, select, textarea {
 }
 
 .kartu-gelap {
+  min-width: 0;
   background: linear-gradient(145deg, rgba(22, 36, 71, 0.88) 0%, rgba(14, 25, 50, 0.94) 100%);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -666,6 +728,56 @@ button, input, select, textarea {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-dark);
   padding: 28px;
+}
+
+@media (max-width: 640px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .btn-lg {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+  .segmented-control {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .segmented-btn {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+  .filter-btn {
+    padding: 7px 13px;
+    font-size: 0.78rem;
+  }
+  .kartu-utama,
+  .kartu-gelap {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+  .kartu-sekunder {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-stack-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+  }
+  .mobile-stack-actions > .btn,
+  .mobile-stack-actions > a.btn {
+    width: 100%;
+  }
+  .mobile-full-segmented {
+    width: 100%;
+  }
+  .mobile-full-segmented .segmented-btn {
+    flex: 1;
+    padding: 7px 8px;
+  }
 }
 
 .meta-kicker {
@@ -867,6 +979,7 @@ button, input, select, textarea {
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 14px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   background: rgba(255, 255, 255, 0.45);
@@ -903,9 +1016,31 @@ button, input, select, textarea {
   text-align: right;
 }
 
+.data-table td:not(:first-child) {
+  white-space: nowrap;
+}
+
 .data-table td:first-child {
   font-weight: 700;
   color: var(--color-navy);
+}
+
+.komparasi-matrix-table {
+  min-width: 760px;
+}
+
+.komparasi-selisih-total {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.komparasi-winner-note {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #047857;
 }
 
 .data-table tr:hover td {
@@ -1010,18 +1145,30 @@ button, input, select, textarea {
 }
 
 @media (max-width: 768px) {
+  .site-footer {
+    padding: 40px 0 24px;
+  }
   .footer-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 32px 24px;
+    gap: 28px 20px;
   }
   .footer-brand-col {
     grid-column: 1 / -1;
+  }
+  .footer-bottom {
+    margin-top: 28px;
   }
 }
 
 @media (max-width: 480px) {
   .footer-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 
@@ -1159,20 +1306,52 @@ button, input, select, textarea {
   transform: scaleX(1);
 }
 
+@media (max-width: 768px) {
+  .langkah-stepper {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .langkah-stepper-btn {
+    gap: 8px;
+  }
+  .langkah-label strong {
+    font-size: 0.8rem;
+  }
+}
+
 @media (max-width: 640px) {
   .langkah-stepper {
-    gap: 8px;
-    padding: 12px 14px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 12px 12px;
+    width: 100%;
+  }
+  .langkah-stepper-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
   }
   .langkah-label small {
     display: none;
   }
   .langkah-label strong {
     font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: center;
   }
   .langkah-dot {
     width: 28px;
     height: 28px;
+    font-size: 0.8rem;
+  }
+  .langkah-line {
+    flex: 0 1 28px;
+    min-width: 12px;
+    margin-top: 13px;
   }
 }
 
@@ -1214,10 +1393,17 @@ button, input, select, textarea {
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
 }
 
+.katalog-rail-search-wrap {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 360px;
+}
+
 .katalog-kendaraan-rail {
   display: flex;
   gap: 16px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
   padding: 16px 4px;
 }
@@ -1461,6 +1647,46 @@ button, input, select, textarea {
   margin-right: 5px;
 }
 
+@media (max-width: 640px) {
+  .katalog-rail-search-wrap {
+    max-width: 100%;
+  }
+  .kendaraan-preset-card {
+    flex: 0 0 222px;
+  }
+  .komposisi-chart-wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+  .komposisi-legenda {
+    width: 100%;
+    min-width: 0;
+  }
+  .legenda-baris {
+    grid-template-columns: 10px 1fr auto;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+  .legenda-baris span:last-child {
+    grid-column: 2 / -1;
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+    margin-top: -4px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 10px 10px;
+    font-size: 0.8rem;
+  }
+  .risiko-checklist-status {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .risiko-checklist-status > div:first-child {
+    text-align: left !important;
+  }
+}
+
 /* ==========================================================================
    Analisis Risiko & Checklist Lapangan
    ========================================================================== */
@@ -1658,11 +1884,88 @@ button, input, select, textarea {
 
 .komparasi-bar-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--color-navy);
+}
+
+.preset-select-wrap {
+  min-width: 210px;
+  flex: 1;
+  max-width: 240px;
+}
+
+.komparasi-summary-bar {
+  flex: 1;
+  min-width: 240px;
+}
+
+.insight-metric-val {
+  font-size: clamp(1.3rem, 4.5vw, 1.75rem);
+  font-weight: 900;
+}
+
+.duel-preset-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.duel-preset-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(22, 36, 71, 0.22);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+}
+
+.duel-preset-btn strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.3;
+}
+
+.duel-preset-btn span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .preset-select-wrap {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  .komparasi-summary-bar {
+    min-width: 100%;
+  }
+  .komparasi-cta-btn {
+    width: 100%;
+  }
 }
 
 .komparasi-bar-track {
@@ -1841,8 +2144,9 @@ button, input, select, textarea {
 
 .direktori-pricing-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding-top: 12px;
   border-top: 1px solid var(--color-border-light);
 }
@@ -1858,6 +2162,35 @@ button, input, select, textarea {
 .direktori-pricing-row strong {
   font-size: 0.875rem;
   color: var(--color-navy);
+}
+
+@media (max-width: 640px) {
+  .masalah-card-image,
+  .berita-card-thumb {
+    height: 168px;
+  }
+  .masalah-card-body,
+  .berita-card-body,
+  .direktori-card {
+    padding: 18px;
+  }
+  .masalah-specs-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .berita-search-wrap {
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+  .checklist-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .direktori-avatar-frame {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+  }
 }
 
 .berita-card-link {
@@ -1965,6 +2298,12 @@ button, input, select, textarea {
     flex-direction: column;
     align-items: flex-start;
   }
+  .admin-item-actions {
+    width: 100%;
+  }
+  .admin-item-actions .btn {
+    flex: 1;
+  }
 }
 
 /* ==========================================================================
@@ -2042,14 +2381,24 @@ button, input, select, textarea {
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
 }
 
 @media (max-width: 768px) {
   .admin-standalone-header-inner {
     padding: 0 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-standalone-header-inner .brand-wordmark {
+    gap: 10px !important;
+  }
+  .admin-standalone-header-inner .btn {
+    width: 100%;
   }
 }
 

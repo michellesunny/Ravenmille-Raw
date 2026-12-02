@@ -88,7 +88,7 @@
       </p>
 
       <div class="katalog-rail-toolbar">
-        <div style="flex: 1; min-width: 220px; max-width: 360px;">
+        <div class="katalog-rail-search-wrap">
           <label for="cari-kendaraan-katalog" class="sr-only">Cari model kendaraan di katalog</label>
           <input type="search" id="cari-kendaraan-katalog" class="form-input" placeholder="Cari model atau merek (Avanza, Brio, Hybrid)...">
         </div>
@@ -120,7 +120,7 @@
 
       <div class="kartu-sekunder" style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
         <span style="font-size: 0.85rem; font-weight: 800; color: #162447;">Periode Proyeksi Kepemilikan</span>
-        <div class="segmented-control">
+        <div class="segmented-control mobile-full-segmented">
           <button type="button" class="segmented-btn tombol-periode-tco" data-period="1">1 Tahun</button>
           <button type="button" class="segmented-btn tombol-periode-tco is-active" data-period="3">3 Tahun</button>
           <button type="button" class="segmented-btn tombol-periode-tco" data-period="5">5 Tahun</button>
@@ -179,7 +179,7 @@
 
       <div id="kalkulator-form-error" class="status-banner is-danger" style="margin-top: 16px;" hidden></div>
 
-      <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
+      <div class="mobile-stack-actions" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
         <button type="button" class="btn btn-secondary" data-go-step="1">← Ganti Kendaraan</button>
         <button type="button" id="btn-analisis-tco" class="btn btn-accent">Hitung &amp; Tampilkan Laporan →</button>
       </div>
@@ -201,13 +201,13 @@
         <div id="laporan-ringkasan-param" class="meta-row tabular-nums" style="margin-top: 10px;"></div>
 
         <div class="no-print" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;">
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <div class="mobile-stack-actions" style="display: flex; flex-wrap: wrap; gap: 8px;">
             <button type="button" class="btn btn-secondary btn-sm" data-go-step="2">← Ubah Parameter</button>
             <button type="button" class="btn btn-secondary btn-sm" data-go-step="1">Pilih Mobil Lain</button>
             <button type="button" id="btn-salin-ringkasan" class="btn btn-secondary btn-sm">Salin Ringkasan</button>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-            <div class="segmented-control">
+          <div class="mobile-stack-actions" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <div class="segmented-control mobile-full-segmented">
               <button type="button" class="segmented-btn tombol-periode-tco" data-period="1">1 Thn</button>
               <button type="button" class="segmented-btn tombol-periode-tco is-active" data-period="3">3 Thn</button>
               <button type="button" class="segmented-btn tombol-periode-tco" data-period="5">5 Thn</button>

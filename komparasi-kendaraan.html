@@ -69,9 +69,9 @@
       </p>
 
       <div class="kartu-sekunder" style="margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; justify-content: space-between;">
           <span style="font-size: 0.85rem; font-weight: 800; color: #162447;">Periode Komparasi</span>
-          <div class="segmented-control">
+          <div class="segmented-control mobile-full-segmented">
             <button type="button" class="segmented-btn tombol-periode-komparasi" data-period="1">1 Tahun</button>
             <button type="button" class="segmented-btn tombol-periode-komparasi is-active" data-period="3">3 Tahun</button>
             <button type="button" class="segmented-btn tombol-periode-komparasi" data-period="5">5 Tahun</button>
@@ -85,21 +85,21 @@
           Pasangan Komparasi Populer Indonesia
         </div>
         <div class="grid-4">
-          <button type="button" class="filter-btn" style="text-align: left; white-space: normal; padding: 12px;" data-duel-preset="avanza-vs-xpander">
-            <strong style="display: block; color: #162447;">Avanza 1.5 G vs Xpander</strong>
-            <span style="font-size: 0.78rem; color: #64748b;">Duel dua Low MPV keluarga</span>
+          <button type="button" class="duel-preset-btn" data-duel-preset="avanza-vs-xpander">
+            <strong>Avanza 1.5 G vs Xpander</strong>
+            <span>Duel dua Low MPV keluarga</span>
           </button>
-          <button type="button" class="filter-btn" style="text-align: left; white-space: normal; padding: 12px;" data-duel-preset="brio-vs-wrv">
-            <strong style="display: block; color: #162447;">Brio Satya E vs WR-V RS</strong>
-            <span style="font-size: 0.78rem; color: #64748b;">City car vs Compact SUV</span>
+          <button type="button" class="duel-preset-btn" data-duel-preset="brio-vs-wrv">
+            <strong>Brio Satya E vs WR-V RS</strong>
+            <span>City car vs Compact SUV</span>
           </button>
-          <button type="button" class="filter-btn" style="text-align: left; white-space: normal; padding: 12px;" data-duel-preset="zenix-vs-reborn">
-            <strong style="display: block; color: #162447;">Zenix Hybrid vs Reborn Diesel</strong>
-            <span style="font-size: 0.78rem; color: #64748b;">Hybrid baru vs Diesel bekas</span>
+          <button type="button" class="duel-preset-btn" data-duel-preset="zenix-vs-reborn">
+            <strong>Zenix Hybrid vs Reborn Diesel</strong>
+            <span>Hybrid baru vs Diesel bekas</span>
           </button>
-          <button type="button" class="filter-btn" style="text-align: left; white-space: normal; padding: 12px;" data-duel-preset="binguo-vs-wrv">
-            <strong style="display: block; color: #162447;">BinguoEV vs Honda WR-V</strong>
-            <span style="font-size: 0.78rem; color: #64748b;">Mobil listrik EV vs Bensin</span>
+          <button type="button" class="duel-preset-btn" data-duel-preset="binguo-vs-wrv">
+            <strong>BinguoEV vs Honda WR-V</strong>
+            <span>Mobil listrik EV vs Bensin</span>
           </button>
         </div>
       </div>
@@ -112,7 +112,7 @@
           <div>
             <span class="meta-kicker" style="color: #1d4ed8;">Kandidat 1 · Kendaraan A</span>
           </div>
-          <div style="min-width: 210px; flex: 1; max-width: 240px;">
+          <div class="preset-select-wrap">
             <label for="kandidat1-preset" class="sr-only">Pilih preset acuan kandidat 1</label>
             <select id="kandidat1-preset" class="form-select" style="min-height: 38px; font-size: 0.82rem;"></select>
           </div>
@@ -200,7 +200,7 @@
           <div>
             <span class="meta-kicker">Kandidat 2 · Kendaraan B</span>
           </div>
-          <div style="min-width: 210px; flex: 1; max-width: 240px;">
+          <div class="preset-select-wrap">
             <label for="kandidat2-preset" class="sr-only">Pilih preset acuan kandidat 2</label>
             <select id="kandidat2-preset" class="form-select" style="min-height: 38px; font-size: 0.82rem;"></select>
           </div>
@@ -287,13 +287,13 @@
 
     <!-- Ringkasan & CTA Proses -->
     <section class="kartu-utama" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
-      <div style="flex: 1; min-width: 260px;">
+      <div class="komparasi-summary-bar">
         <h3 class="judul-seksi" style="font-size: 1.1rem;">Ringkasan Parameter Komparasi</h3>
         <p id="komparasi-ringkasan-teks" class="tabular-nums" style="font-size: 0.9rem; color: #475569; margin-top: 6px; line-height: 1.55;">
           Toyota Avanza 1.5 G CVT vs Mitsubishi Xpander Ultimate CVT · Periode 3 Tahun
         </p>
       </div>
-      <button type="button" id="btn-proses-komparasi" class="btn btn-accent btn-lg">
+      <button type="button" id="btn-proses-komparasi" class="btn btn-accent btn-lg komparasi-cta-btn">
         Bandingkan &amp; Lihat Matriks Hasil →
       </button>
     </section>

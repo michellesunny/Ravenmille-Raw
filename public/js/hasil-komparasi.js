@@ -156,7 +156,7 @@
         '<td>Total Biaya TCO Riil (' + P + ' Tahun)</td>' +
         '<td class="is-highlight">' + ui.formatIDR(c1.totalTco) + '</td>' +
         '<td class="is-highlight">' + ui.formatIDR(c2.totalTco) + '</td>' +
-        '<td>' + ui.formatIDR(diffTotal) + ' (' + ui.escapeHtml(winner.name) + ' lebih hemat)</td>' +
+        '<td><div class="komparasi-selisih-total"><span>' + ui.formatIDR(diffTotal) + '</span><span class="komparasi-winner-note">' + ui.escapeHtml(winner.name) + ' lebih hemat</span></div></td>' +
       '</tr>' +
       '<tr>' +
         '<td>Beban Biaya per Bulan</td>' +

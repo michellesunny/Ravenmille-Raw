@@ -233,6 +233,61 @@
   }
 }
 
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 72px 0 78px;
+  }
+  .hero-bg-video {
+    object-position: 60% 56%;
+  }
+  .hero-orbit-a {
+    width: 320px;
+    height: 320px;
+    top: -140px;
+    left: -120px;
+  }
+  .hero-orbit-b {
+    width: 280px;
+    height: 280px;
+    bottom: -130px;
+    right: -100px;
+  }
+  .hero-inner {
+    gap: 16px;
+  }
+  .section-band {
+    padding: 52px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-section {
+    padding: 54px 0 62px;
+  }
+  .hero-cta-group {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  .hero-cta-group .btn {
+    width: 100%;
+  }
+  .hero-marquee-strip {
+    padding: 10px 0;
+  }
+  .hero-marquee-group {
+    font-size: 0.7rem;
+    gap: 18px;
+    padding-right: 18px;
+  }
+  .section-band {
+    padding: 44px 0;
+  }
+  .section-header-block {
+    margin-bottom: 26px;
+  }
+}
+
 .section-band {
   position: relative;
   overflow: hidden;
@@ -641,6 +696,63 @@
   .konsultasi-showcase-split {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+}
+
+.konsultasi-form-card {
+  padding: 34px;
+}
+
+@media (max-width: 640px) {
+  .fitur-bento-grid {
+    gap: 16px;
+  }
+  .fitur-card {
+    padding: 18px;
+    border-radius: 18px;
+    gap: 14px;
+  }
+  .fitur-card-media,
+  .fitur-card-wide-media {
+    height: 152px;
+    max-height: 152px;
+    margin-bottom: 10px;
+  }
+  .editorial-floating-media img {
+    max-height: 240px;
+  }
+  .konsultasi-form-card {
+    padding: 20px 18px;
+  }
+  .step-card-dark {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .report-preview-frame {
+    padding: 8px;
+    border-radius: 18px;
+  }
+  .report-preview-frame img {
+    border-radius: 12px;
+  }
+  .proof-header-row {
+    margin-bottom: 24px;
+  }
+  .proof-stat-box {
+    padding: 8px 18px;
+    font-size: 0.875rem;
+  }
+  .proof-stat-number {
+    font-size: 1.45rem;
+  }
+  .faq-trigger {
+    padding: 15px 16px;
+    font-size: 0.9375rem;
+    gap: 12px;
+  }
+  .faq-answer {
+    padding: 12px 16px 16px;
+    font-size: 0.875rem;
   }
 }
 

@@ -62,13 +62,13 @@
       <p id="hasil-verdict-deskripsi" class="tabular-nums" style="color: #cbd5e1; margin-top: 10px; max-width: 72ch; line-height: 1.65;"></p>
 
       <div class="no-print" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
-        <div class="segmented-control" style="background-color: #0f1d38; border-color: #334155;">
-          <button type="button" class="segmented-btn tombol-periode-hasil" style="color: #e2e8f0;" data-period="1">1 Tahun</button>
-          <button type="button" class="segmented-btn tombol-periode-hasil is-active" style="color: #e2e8f0;" data-period="3">3 Tahun</button>
-          <button type="button" class="segmented-btn tombol-periode-hasil" style="color: #e2e8f0;" data-period="5">5 Tahun</button>
+        <div class="segmented-control mobile-full-segmented">
+          <button type="button" class="segmented-btn tombol-periode-hasil" data-period="1">1 Tahun</button>
+          <button type="button" class="segmented-btn tombol-periode-hasil is-active" data-period="3">3 Tahun</button>
+          <button type="button" class="segmented-btn tombol-periode-hasil" data-period="5">5 Tahun</button>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <div class="mobile-stack-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
           <a href="komparasi-kendaraan.html" class="btn btn-secondary btn-sm">← Ubah Parameter</a>
           <button type="button" id="btn-unduh-csv-komparasi" class="btn btn-secondary btn-sm">Unduh CSV</button>
           <button type="button" id="btn-cetak-komparasi" class="btn btn-accent btn-sm">Cetak / Simpan PDF</button>
@@ -80,19 +80,19 @@
     <section class="grid-3">
       <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
         <span class="meta-kicker" style="color: #64748b;">Penghematan Bulanan</span>
-        <strong id="kartu-hemat-bulanan" class="tabular-nums" style="font-size: 1.75rem; font-weight: 900; color: #047857;">Rp 0 / bln</strong>
+        <strong id="kartu-hemat-bulanan" class="tabular-nums insight-metric-val" style="color: #047857;">Rp 0 / bln</strong>
         <p id="kartu-hemat-bulanan-desc" style="font-size: 0.875rem; color: #475569;"></p>
       </div>
 
       <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
         <span class="meta-kicker" style="color: #64748b;">Selisih Biaya Energi / Tahun</span>
-        <strong id="kartu-hemat-bbm" class="tabular-nums" style="font-size: 1.75rem; font-weight: 900; color: #162447;">Rp 0 / thn</strong>
+        <strong id="kartu-hemat-bbm" class="tabular-nums insight-metric-val" style="color: #162447;">Rp 0 / thn</strong>
         <p id="kartu-hemat-bbm-desc" style="font-size: 0.875rem; color: #475569;"></p>
       </div>
 
       <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
         <span class="meta-kicker" style="color: #64748b;">Selisih Depresiasi Nilai</span>
-        <strong id="kartu-selisih-depresiasi" class="tabular-nums" style="font-size: 1.75rem; font-weight: 900; color: #1d4ed8;">Rp 0</strong>
+        <strong id="kartu-selisih-depresiasi" class="tabular-nums insight-metric-val" style="color: #1d4ed8;">Rp 0</strong>
         <p id="kartu-selisih-depresiasi-desc" style="font-size: 0.875rem; color: #475569;"></p>
       </div>
     </section>
@@ -114,7 +114,7 @@
       </div>
 
       <div class="table-scroll" style="margin-top: 16px;">
-        <table class="data-table" style="min-width: 680px;">
+        <table class="data-table komparasi-matrix-table">
           <thead>
             <tr>
               <th>Komponen Finansial</th>
