@@ -518,14 +518,477 @@
     renderWorkshopsList();
   }
 
-  /* ---------- BERITA ---------- */
+  /* ---------- BERITA (RICH TEXT EDITOR) ---------- */
+  var rteSavedRange = null;
+  var rtePreviewActive = false;
+
+  function syncNewsEditorOutputs() {
+    var editor = el('berita-editor');
+    var hiddenTextarea = el('berita-isi');
+    var wordCountEl = el('rte-word-count');
+    if (!editor) return;
+    var ui = window.RavenmilleUI;
+    if (hiddenTextarea) {
+      hiddenTextarea.value = editor.innerHTML;
+    }
+    if (wordCountEl && ui) {
+      var text = ui.extractPlainText(editor.innerHTML);
+      var words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+      var imgs = editor.querySelectorAll('img').length;
+      wordCountEl.textContent = words + ' kata' + (imgs ? ' · ' + imgs + ' gambar' : '');
+    }
+  }
+
+  function setNewsPreviewMode(active) {
+    rtePreviewActive = Boolean(active);
+    var editor = el('berita-editor');
+    var previewPane = el('berita-preview-pane');
+    var previewBtn = el('rte-btn-preview');
+    var ui = window.RavenmilleUI;
+    if (!editor || !previewPane || !previewBtn) return;
+
+    previewBtn.classList.toggle('is-active', rtePreviewActive);
+    previewBtn.setAttribute('aria-pressed', String(rtePreviewActive));
+    previewBtn.textContent = rtePreviewActive ? 'Kembali Edit' : 'Pratinjau';
+
+    if (rtePreviewActive) {
+      var judul = (el('berita-judul') && el('berita-judul').value.trim()) || 'Judul Artikel';
+      var kategori = (el('berita-kategori') && el('berita-kategori').value.trim().toUpperCase()) || 'BERITA';
+      var bodyHtml = ui.renderRichContent(editor.innerHTML);
+      previewPane.innerHTML =
+        '<span class="rte-preview-badge">' + ui.escapeHtml(kategori) + ' · Pratinjau Artikel</span>' +
+        '<h2 style="margin-top:0;">' + ui.escapeHtml(judul) + '</h2>' +
+        (bodyHtml || '<p style="color:#94a3b8;">Belum ada isi artikel untuk dipratinjau.</p>');
+      editor.hidden = true;
+      previewPane.hidden = false;
+    } else {
+      previewPane.hidden = true;
+      editor.hidden = false;
+    }
+  }
+
+  function saveEditorSelection() {
+    var editor = el('berita-editor');
+    var sel = window.getSelection();
+    if (!editor || !sel || sel.rangeCount === 0) return;
+    var range = sel.getRangeAt(0);
+    if (editor.contains(range.commonAncestorContainer)) {
+      rteSavedRange = range.cloneRange();
+    }
+  }
+
+  function restoreEditorSelection() {
+    var editor = el('berita-editor');
+    if (!editor) return;
+    editor.focus();
+    var sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    if (rteSavedRange && editor.contains(rteSavedRange.commonAncestorContainer)) {
+      sel.addRange(rteSavedRange);
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      sel.addRange(range);
+      rteSavedRange = range;
+    }
+  }
+
+  function insertSafeHtmlAtCursor(htmlString) {
+    var editor = el('berita-editor');
+    if (!editor) return;
+    restoreEditorSelection();
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    var range = sel.getRangeAt(0);
+    range.deleteContents();
+
+    var template = document.createElement('template');
+    template.innerHTML = htmlString;
+    var frag = document.importNode(template.content, true);
+    var lastInserted = frag.lastChild;
+    range.insertNode(frag);
+
+    if (lastInserted) {
+      var nextRange = document.createRange();
+      nextRange.setStartAfter(lastInserted);
+      nextRange.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(nextRange);
+      rteSavedRange = nextRange.cloneRange();
+    }
+    syncNewsEditorOutputs();
+  }
+
+  function compressImageToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 1080;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var isPng = /png|webp/i.test(file.type || '');
+          var mime = isPng ? 'image/webp' : 'image/jpeg';
+          var dataUrl = canvas.toDataURL(mime, 0.86);
+          if (!/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,/i.test(dataUrl)) {
+            dataUrl = canvas.toDataURL('image/png');
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = function () { reject(new Error('File gambar tidak dapat dibaca.')); };
+        img.src = reader.result;
+      };
+      reader.onerror = function () { reject(new Error('Gagal membaca file gambar.')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function resolveArticleImageSrc(file) {
+    if (typeof window.ravenmilleUploadImage === 'function' && window.RAVENMILLE_SUPABASE) {
+      try {
+        return await window.ravenmilleUploadImage(file, 'news-inline');
+      } catch (uploadErr) {
+        // Fallback ke data URI terkompresi agar gambar tetap dapat disisipkan
+        return await compressImageToDataUrl(file);
+      }
+    }
+    return await compressImageToDataUrl(file);
+  }
+
+  function updateToolbarActiveState() {
+    var editor = el('berita-editor');
+    if (!editor || document.activeElement !== editor) return;
+    document.querySelectorAll('[data-rte-cmd]').forEach(function (btn) {
+      var cmd = btn.getAttribute('data-rte-cmd');
+      try {
+        btn.classList.toggle('is-active', Boolean(document.queryCommandState(cmd)));
+      } catch (e) {
+        btn.classList.remove('is-active');
+      }
+    });
+
+    var blockSelect = el('rte-block-select');
+    if (blockSelect) {
+      var sel = window.getSelection();
+      var node = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement) : null;
+      var block = node && node.closest ? node.closest('h2, h3, blockquote, p') : null;
+      if (block && editor.contains(block)) {
+        blockSelect.value = block.tagName.toLowerCase();
+      } else {
+        blockSelect.value = 'p';
+      }
+    }
+  }
+
+  function initNewsRichEditor() {
+    var editor = el('berita-editor');
+    if (!editor) return;
+    var ui = window.RavenmilleUI;
+
+    try {
+      document.execCommand('defaultParagraphSeparator', false, 'p');
+    } catch (e) {
+      // Optional in some browsers
+    }
+
+    editor.addEventListener('input', syncNewsEditorOutputs);
+    editor.addEventListener('keyup', function () {
+      saveEditorSelection();
+      updateToolbarActiveState();
+      syncNewsEditorOutputs();
+    });
+    editor.addEventListener('mouseup', function () {
+      saveEditorSelection();
+      updateToolbarActiveState();
+    });
+    document.addEventListener('selectionchange', function () {
+      if (document.activeElement === editor) {
+        saveEditorSelection();
+        updateToolbarActiveState();
+      }
+    });
+
+    // Toolbar buttons (Bold, Italic, Underline, Lists, Alignment)
+    document.querySelectorAll('[data-rte-cmd]').forEach(function (btn) {
+      btn.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+      });
+      btn.addEventListener('click', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        var cmd = btn.getAttribute('data-rte-cmd');
+        restoreEditorSelection();
+        document.execCommand(cmd, false, null);
+        updateToolbarActiveState();
+        syncNewsEditorOutputs();
+      });
+    });
+
+    // Block selector (Paragraph, H2, H3, Blockquote)
+    var blockSelect = el('rte-block-select');
+    if (blockSelect) {
+      blockSelect.addEventListener('change', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        var tag = blockSelect.value || 'p';
+        restoreEditorSelection();
+        document.execCommand('formatBlock', false, '<' + tag + '>');
+        updateToolbarActiveState();
+        syncNewsEditorOutputs();
+      });
+    }
+
+    // Clear formatting
+    var clearBtn = el('rte-btn-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      clearBtn.addEventListener('click', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        restoreEditorSelection();
+        document.execCommand('removeFormat', false, null);
+        document.execCommand('formatBlock', false, '<p>');
+        updateToolbarActiveState();
+        syncNewsEditorOutputs();
+      });
+    }
+
+    // Preview toggle
+    var previewBtn = el('rte-btn-preview');
+    if (previewBtn) {
+      previewBtn.addEventListener('click', function () {
+        if (el('rte-link-popover')) el('rte-link-popover').hidden = true;
+        if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+        setNewsPreviewMode(!rtePreviewActive);
+      });
+    }
+
+    // Link Popover
+    var linkBtn = el('rte-btn-link');
+    var linkPopover = el('rte-link-popover');
+    var linkUrlInput = el('rte-link-url');
+    var linkTextInput = el('rte-link-text');
+
+    if (linkBtn && linkPopover) {
+      linkBtn.addEventListener('click', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+        saveEditorSelection();
+        var willOpen = linkPopover.hidden;
+        linkPopover.hidden = !willOpen;
+        if (willOpen) {
+          var sel = window.getSelection();
+          var selText = sel ? sel.toString().trim() : '';
+          var baseNode = sel && sel.anchorNode
+            ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)
+            : null;
+          var anchorEl = baseNode && baseNode.closest ? baseNode.closest('a') : null;
+          linkUrlInput.value = anchorEl ? (anchorEl.getAttribute('href') || '') : '';
+          linkTextInput.value = anchorEl ? (anchorEl.textContent || '') : selText;
+          linkUrlInput.focus();
+        }
+      });
+
+      el('rte-link-close').addEventListener('click', function () {
+        linkPopover.hidden = true;
+      });
+
+      el('rte-link-remove').addEventListener('click', function () {
+        restoreEditorSelection();
+        document.execCommand('unlink', false, null);
+        linkPopover.hidden = true;
+        syncNewsEditorOutputs();
+      });
+
+      el('rte-link-apply').addEventListener('click', function () {
+        var rawUrl = (linkUrlInput.value || '').trim();
+        if (rawUrl && !/^(?:https?:\/\/|mailto:|\/)/i.test(rawUrl)) {
+          rawUrl = 'https://' + rawUrl;
+        }
+        var safeHref = ui.sanitizeUrl(rawUrl, { allowMailto: true });
+        if (!safeHref) {
+          showStatus('berita-status-msg', 'URL tautan tidak valid. Gunakan format https://...', false);
+          return;
+        }
+        var labelText = (linkTextInput.value || '').trim() || safeHref;
+        restoreEditorSelection();
+        var sel = window.getSelection();
+        if (sel && sel.toString().trim() && !linkTextInput.value.trim()) {
+          document.execCommand('createLink', false, safeHref);
+        } else {
+          insertSafeHtmlAtCursor(
+            '<a href="' + ui.escapeHtml(safeHref) + '" target="_blank" rel="noopener noreferrer">' +
+              ui.escapeHtml(labelText) +
+            '</a>'
+          );
+        }
+        // Normalize newly inserted link attributes
+        editor.innerHTML = ui.sanitizeRichHtml(editor.innerHTML);
+        linkPopover.hidden = true;
+        syncNewsEditorOutputs();
+      });
+    }
+
+    // Image Popover
+    var imgBtn = el('rte-btn-image');
+    var imgPopover = el('rte-image-popover');
+    var imgFileInput = el('rte-image-file');
+    var imgUrlInput = el('rte-image-url');
+    var imgAltInput = el('rte-image-alt');
+    var imgAlignSelect = el('rte-image-align');
+
+    if (imgBtn && imgPopover) {
+      imgBtn.addEventListener('click', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        if (linkPopover) linkPopover.hidden = true;
+        saveEditorSelection();
+        var willOpen = imgPopover.hidden;
+        imgPopover.hidden = !willOpen;
+        if (willOpen) {
+          imgFileInput.value = '';
+          imgUrlInput.value = '';
+          imgAltInput.value = '';
+          imgAlignSelect.value = 'rm-img-center';
+        }
+      });
+
+      el('rte-image-close').addEventListener('click', function () {
+        imgPopover.hidden = true;
+      });
+
+      el('rte-image-apply').addEventListener('click', async function () {
+        var applyBtn = el('rte-image-apply');
+        var file = imgFileInput.files && imgFileInput.files[0];
+        var rawUrl = (imgUrlInput.value || '').trim();
+        var altText = (imgAltInput.value || '').trim() || 'Ilustrasi artikel';
+        var alignCls = imgAlignSelect.value || 'rm-img-center';
+
+        if (!file && !rawUrl) {
+          showStatus('berita-status-msg', 'Pilih file gambar atau masukkan URL gambar terlebih dahulu.', false);
+          return;
+        }
+
+        applyBtn.disabled = true;
+        applyBtn.textContent = 'Memproses...';
+
+        try {
+          var finalSrc = '';
+          if (file) {
+            finalSrc = await resolveArticleImageSrc(file);
+          } else {
+            finalSrc = ui.sanitizeUrl(rawUrl, { allowDataImage: true });
+            if (!finalSrc) {
+              throw new Error('URL gambar tidak valid. Gunakan https://... atau unggah file langsung.');
+            }
+          }
+
+          insertSafeHtmlAtCursor(
+            '<p class="rm-align-center"><img src="' + ui.escapeHtml(finalSrc) + '" alt="' + ui.escapeHtml(altText) + '" class="' + ui.escapeHtml(alignCls) + '"></p><p><br></p>'
+          );
+          imgPopover.hidden = true;
+        } catch (err) {
+          showStatus('berita-status-msg', err.message || 'Gagal menyisipkan gambar.', false);
+        } finally {
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Sisipkan Gambar';
+        }
+      });
+    }
+
+    // Smart Paste: handles images, Google Docs / Microsoft Word rich HTML, and plain text
+    editor.addEventListener('paste', async function (e) {
+      var cb = e.clipboardData || window.clipboardData;
+      if (!cb) return;
+
+      var html = cb.getData ? cb.getData('text/html') : '';
+      var plain = cb.getData ? cb.getData('text/plain') : '';
+      var pastedImageFile = null;
+
+      if (cb.items && cb.items.length) {
+        for (var i = 0; i < cb.items.length; i++) {
+          if (cb.items[i].kind === 'file' && /^image\//i.test(cb.items[i].type)) {
+            pastedImageFile = cb.items[i].getAsFile();
+            break;
+          }
+        }
+      } else if (cb.files && cb.files.length) {
+        for (var j = 0; j < cb.files.length; j++) {
+          if (/^image\//i.test(cb.files[j].type)) {
+            pastedImageFile = cb.files[j];
+            break;
+          }
+        }
+      }
+
+      // Case 1: Pure image pasted (screenshot or copied graphic without HTML text)
+      if (pastedImageFile && (!html || (!plain.trim() && /<img[^>]+src=["']file:/i.test(html)))) {
+        e.preventDefault();
+        try {
+          var src = await resolveArticleImageSrc(pastedImageFile);
+          insertSafeHtmlAtCursor(
+            '<p class="rm-align-center"><img src="' + ui.escapeHtml(src) + '" alt="Ilustrasi artikel" class="rm-img-center"></p><p><br></p>'
+          );
+        } catch (err) {
+          showStatus('berita-status-msg', 'Gagal menempelkan gambar: ' + err.message, false);
+        }
+        return;
+      }
+
+      // Case 2: Rich HTML pasted from Google Docs / Word / Web
+      if (html && html.trim()) {
+        e.preventDefault();
+        var cleaned = ui.sanitizeRichHtml(html);
+        // If Word pasted broken file:// image alongside clipboard image file, append uploaded image
+        if (pastedImageFile && cleaned.indexOf('<img') === -1) {
+          try {
+            var uploadedFallback = await resolveArticleImageSrc(pastedImageFile);
+            cleaned = '<p class="rm-align-center"><img src="' + ui.escapeHtml(uploadedFallback) + '" alt="Ilustrasi artikel" class="rm-img-center"></p>' + cleaned;
+          } catch (err2) {
+            // Keep cleaned text even if image paste fails
+          }
+        }
+        if (cleaned) {
+          var wrapper = document.createElement('div');
+          wrapper.innerHTML = cleaned;
+          ui.linkifySafeDom(wrapper);
+          insertSafeHtmlAtCursor(wrapper.innerHTML);
+        } else if (plain) {
+          insertSafeHtmlAtCursor(ui.renderRichContent(plain));
+        }
+        return;
+      }
+
+      // Case 3: Plain text with paragraphs / URLs
+      if (plain) {
+        e.preventDefault();
+        insertSafeHtmlAtCursor(ui.renderRichContent(plain));
+      }
+    });
+
+    syncNewsEditorOutputs();
+  }
+
   function resetNewsForm() {
     el('berita-id').value = '';
     el('berita-judul').value = '';
     el('berita-kategori').value = '';
     el('berita-ringkasan').value = '';
     el('berita-isi').value = '';
-    el('berita-gambar').value = '';
+    if (el('berita-editor')) el('berita-editor').innerHTML = '';
+    if (el('berita-gambar')) el('berita-gambar').value = '';
+    if (el('rte-link-popover')) el('rte-link-popover').hidden = true;
+    if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+    setNewsPreviewMode(false);
+    syncNewsEditorOutputs();
     el('btn-simpan-berita').textContent = 'Simpan Berita';
     el('btn-batal-berita').hidden = true;
   }
@@ -533,23 +996,43 @@
   function editNews(id) {
     var r = state.news.find(function (x) { return String(x.id) === String(id); });
     if (!r) return;
+    var ui = window.RavenmilleUI;
+    showTab('news');
     el('berita-id').value = r.id;
     el('berita-judul').value = r.title || '';
     el('berita-kategori').value = r.category || '';
     el('berita-ringkasan').value = r.excerpt || '';
-    el('berita-isi').value = r.content || '';
+    var editor = el('berita-editor');
+    if (editor) {
+      editor.innerHTML = ui.renderRichContent(r.content || '');
+    }
+    el('berita-isi').value = editor ? editor.innerHTML : (r.content || '');
+    setNewsPreviewMode(false);
+    syncNewsEditorOutputs();
     el('btn-simpan-berita').textContent = 'Perbarui Berita';
     el('btn-batal-berita').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function saveNews() {
     if (!sb) return;
+    var ui = window.RavenmilleUI;
+    var editor = el('berita-editor');
     var title = el('berita-judul').value.trim();
-    var content = el('berita-isi').value.trim();
-    if (!title || !content) {
+    var rawHtml = editor ? editor.innerHTML : el('berita-isi').value;
+    var content = ui.sanitizeRichHtml(rawHtml);
+    var plainText = ui.extractPlainText(content);
+    var hasImage = content.indexOf('<img') !== -1;
+
+    if (!title || (!plainText && !hasImage)) {
       showStatus('berita-status-msg', 'Judul dan isi berita wajib diisi.', false);
       return;
     }
+
+    // Linkify bare URLs cleanly before saving
+    var tmpDoc = new DOMParser().parseFromString('<body>' + content + '</body>', 'text/html');
+    ui.linkifySafeDom(tmpDoc.body);
+    content = tmpDoc.body.innerHTML;
 
     var id = el('berita-id').value;
     var file = el('berita-gambar').files[0];
@@ -561,10 +1044,15 @@
       if (file) {
         imageUrl = await window.ravenmilleUploadImage(file, 'news');
       }
+      var excerptVal = el('berita-ringkasan').value.trim();
+      if (!excerptVal && plainText) {
+        excerptVal = plainText.slice(0, 160);
+      }
+
       var row = {
         title: title,
         category: el('berita-kategori').value.trim() || 'BERITA',
-        excerpt: el('berita-ringkasan').value.trim(),
+        excerpt: excerptVal,
         content: content
       };
       if (imageUrl) row.image_url = imageUrl;
@@ -592,10 +1080,11 @@
       return;
     }
     list.innerHTML = state.news.map(function (r) {
+      var thumbImg = r.image_url || ui.extractFirstImageUrl(r.content);
       return (
         '<div class="admin-list-item">' +
-          (r.image_url
-            ? '<div class="kendaraan-image-wrapper admin-thumb">' + ui.renderKendaraanImage(r.image_url, r.title, 'Berita') + '</div>'
+          (thumbImg
+            ? '<div class="kendaraan-image-wrapper admin-thumb">' + ui.renderKendaraanImage(thumbImg, r.title, 'Berita') + '</div>'
             : '') +
           '<div class="admin-item-info">' +
             '<strong>' + ui.escapeHtml(r.title) + '</strong>' +
@@ -728,6 +1217,7 @@
     el('btn-simpan-bengkel').addEventListener('click', saveWorkshop);
     el('btn-batal-bengkel').addEventListener('click', resetWorkshopForm);
 
+    initNewsRichEditor();
     el('btn-simpan-berita').addEventListener('click', saveNews);
     el('btn-batal-berita').addEventListener('click', resetNewsForm);
 

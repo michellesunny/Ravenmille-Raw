@@ -103,6 +103,374 @@
         'onerror="this.style.display=\'none\'; if(this.nextElementSibling){this.nextElementSibling.style.display=\'grid\';}">' +
         '<div class="direktori-avatar-fallback' + roleClass + '" style="display:none;" aria-hidden="true"><span>' + initials + '</span></div>'
       );
+    },
+
+    sanitizeUrl: function (rawUrl, options) {
+      var opts = options || {};
+      var val = String(rawUrl == null ? '' : rawUrl).trim();
+      if (!val) return '';
+
+      // Unwrap Google Docs redirect wrapper if present
+      var gdocMatch = val.match(/^https?:\/\/www\.google\.com\/url\?(?:[^#]*&)?q=([^&]+)/i);
+      if (gdocMatch && gdocMatch[1]) {
+        try {
+          var decoded = decodeURIComponent(gdocMatch[1]);
+          if (/^https?:\/\//i.test(decoded)) {
+            val = decoded;
+          }
+        } catch (e) {
+          // Keep original
+        }
+      }
+
+      var compact = val.replace(/[\u0000-\u0020]+/g, '');
+      if (/^(?:javascript|vbscript):/i.test(compact)) {
+        return '';
+      }
+      if (/^data:/i.test(compact)) {
+        if (opts.allowDataImage && /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(compact)) {
+          return compact;
+        }
+        return '';
+      }
+      if (/^https?:\/\//i.test(val)) {
+        return val;
+      }
+      if (opts.allowMailto && /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+/i.test(val)) {
+        return val;
+      }
+      if (/^(?:\/(?!\/)|#|images\/|assets\/)/i.test(val)) {
+        return val;
+      }
+      return '';
+    },
+
+    sanitizeRichHtml: function (dirtyHtml) {
+      var ui = window.RavenmilleUI;
+      var raw = String(dirtyHtml == null ? '' : dirtyHtml).trim();
+      if (!raw) return '';
+
+      var parser = new DOMParser();
+      var doc = parser.parseFromString('<body>' + raw + '</body>', 'text/html');
+      var outDoc = document.implementation.createHTMLDocument('');
+
+      var DROP_ENTIRELY = {
+        SCRIPT: true, STYLE: true, IFRAME: true, OBJECT: true, EMBED: true,
+        SVG: true, MATH: true, FORM: true, INPUT: true, BUTTON: true,
+        TEXTAREA: true, SELECT: true, OPTION: true, META: true, LINK: true,
+        BASE: true, NOSCRIPT: true, TEMPLATE: true, AUDIO: true, VIDEO: true
+      };
+
+      var ALLOWED_TAGS = {
+        P: 'p', BR: 'br', HR: 'hr',
+        H1: 'h2', H2: 'h2', H3: 'h3', H4: 'h4', H5: 'h4', H6: 'h4',
+        STRONG: 'strong', B: 'strong',
+        EM: 'em', I: 'em',
+        U: 'u', S: 's', STRIKE: 's', DEL: 's',
+        UL: 'ul', OL: 'ol', LI: 'li',
+        BLOCKQUOTE: 'blockquote',
+        FIGURE: 'figure', FIGCAPTION: 'figcaption',
+        A: 'a', IMG: 'img'
+      };
+
+      function getAlignClass(el) {
+        var cls = (el.getAttribute('class') || '').toLowerCase();
+        if (/\brm-align-center\b/.test(cls)) return 'rm-align-center';
+        if (/\brm-align-right\b/.test(cls)) return 'rm-align-right';
+        if (/\brm-align-justify\b/.test(cls)) return 'rm-align-justify';
+        if (/\brm-align-left\b/.test(cls)) return 'rm-align-left';
+
+        var styleText = (el.getAttribute('style') || '').toLowerCase();
+        var alignAttr = (el.getAttribute('align') || '').toLowerCase();
+        var alignMatch = styleText.match(/text-align\s*:\s*(center|right|justify|left)/);
+        var resolved = alignMatch ? alignMatch[1] : alignAttr;
+        if (resolved === 'center' || resolved === 'right' || resolved === 'justify') {
+          return 'rm-align-' + resolved;
+        }
+        return '';
+      }
+
+      function wrapInlineFromStyle(el, fragment) {
+        var styleText = (el.getAttribute('style') || '').toLowerCase();
+        var weightMatch = styleText.match(/font-weight\s*:\s*([a-z0-9]+)/);
+        var isBold = false;
+        if (weightMatch) {
+          var w = weightMatch[1];
+          isBold = w === 'bold' || w === 'bolder' || (Number(w) >= 600);
+        }
+        var isItalic = /font-style\s*:\s*italic/.test(styleText);
+        var isUnderline = /text-decoration(?:-line)?\s*:[^;]*underline/.test(styleText);
+
+        var node = fragment;
+        if (isUnderline) {
+          var uEl = outDoc.createElement('u');
+          uEl.appendChild(node);
+          node = uEl;
+        }
+        if (isItalic) {
+          var emEl = outDoc.createElement('em');
+          emEl.appendChild(node);
+          node = emEl;
+        }
+        if (isBold) {
+          var strongEl = outDoc.createElement('strong');
+          strongEl.appendChild(node);
+          node = strongEl;
+        }
+        return node;
+      }
+
+      function cleanNode(node) {
+        if (!node) return null;
+        if (node.nodeType === 3) {
+          return outDoc.createTextNode(node.nodeValue || '');
+        }
+        if (node.nodeType !== 1) return null;
+
+        var tag = node.tagName.toUpperCase();
+        if (DROP_ENTIRELY[tag]) return null;
+
+        var cleanChildrenFrag = outDoc.createDocumentFragment();
+        Array.prototype.forEach.call(node.childNodes, function (child) {
+          var cleanedChild = cleanNode(child);
+          if (cleanedChild) cleanChildrenFrag.appendChild(cleanedChild);
+        });
+
+        // Unwrap Google Docs fake bold wrappers (<b style="font-weight:normal">)
+        if (tag === 'B' || tag === 'STRONG') {
+          var bStyle = (node.getAttribute('style') || '').toLowerCase();
+          var bWeight = bStyle.match(/font-weight\s*:\s*([a-z0-9]+)/);
+          if (bWeight && (bWeight[1] === 'normal' || Number(bWeight[1]) <= 400)) {
+            return cleanChildrenFrag;
+          }
+        }
+
+        // Convert styled <span> / <font> to semantic strong/em/u or unwrap cleanly
+        if (tag === 'SPAN' || tag === 'FONT') {
+          return wrapInlineFromStyle(node, cleanChildrenFrag);
+        }
+
+        // Convert <div> at block level into <p> if it holds inline/text directly, else unwrap
+        if (tag === 'DIV') {
+          var alignClsDiv = getAlignClass(node);
+          var hasBlockChild = Array.prototype.some.call(cleanChildrenFrag.childNodes, function (c) {
+            return c.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR)$/.test(c.tagName);
+          });
+          if (!hasBlockChild && (cleanChildrenFrag.textContent.trim() || cleanChildrenFrag.querySelector('img, br'))) {
+            var pFromDiv = outDoc.createElement('p');
+            if (alignClsDiv) pFromDiv.className = alignClsDiv;
+            pFromDiv.appendChild(cleanChildrenFrag);
+            return pFromDiv;
+          }
+          if (alignClsDiv) {
+            Array.prototype.forEach.call(cleanChildrenFrag.childNodes, function (c) {
+              if (c.nodeType === 1 && !c.className) c.className = alignClsDiv;
+            });
+          }
+          return cleanChildrenFrag;
+        }
+
+        var mappedTag = ALLOWED_TAGS[tag];
+        if (!mappedTag) {
+          return cleanChildrenFrag;
+        }
+
+        if (mappedTag === 'br' || mappedTag === 'hr') {
+          return outDoc.createElement(mappedTag);
+        }
+
+        if (mappedTag === 'img') {
+          var safeSrc = ui.sanitizeUrl(node.getAttribute('src'), { allowDataImage: true });
+          if (!safeSrc) return null;
+          var img = outDoc.createElement('img');
+          img.setAttribute('src', safeSrc);
+          var altText = (node.getAttribute('alt') || 'Ilustrasi artikel').trim().slice(0, 180);
+          img.setAttribute('alt', altText);
+          img.setAttribute('loading', 'lazy');
+          img.setAttribute('referrerpolicy', 'no-referrer');
+          var rawCls = (node.getAttribute('class') || '').toLowerCase();
+          if (/\brm-img-full\b/.test(rawCls)) img.className = 'rm-img-full';
+          else if (/\brm-img-left\b/.test(rawCls)) img.className = 'rm-img-left';
+          else img.className = 'rm-img-center';
+          return img;
+        }
+
+        if (mappedTag === 'a') {
+          var safeHref = ui.sanitizeUrl(node.getAttribute('href'), { allowMailto: true });
+          if (!safeHref) {
+            return cleanChildrenFrag;
+          }
+          var anchor = outDoc.createElement('a');
+          anchor.setAttribute('href', safeHref);
+          if (/^https?:\/\//i.test(safeHref)) {
+            anchor.setAttribute('target', '_blank');
+            anchor.setAttribute('rel', 'noopener noreferrer');
+          }
+          anchor.appendChild(cleanChildrenFrag);
+          return anchor;
+        }
+
+        var outEl = outDoc.createElement(mappedTag);
+        if (/^(p|h2|h3|h4|blockquote|figure|li)$/.test(mappedTag)) {
+          var alignCls = getAlignClass(node);
+          if (alignCls) outEl.className = alignCls;
+        }
+
+        // Unwrap single redundant <p> inside <li> (common in Google Docs / Word pastes)
+        if (mappedTag === 'li') {
+          while (cleanChildrenFrag.childNodes.length === 1 &&
+                 cleanChildrenFrag.firstChild.nodeType === 1 &&
+                 cleanChildrenFrag.firstChild.tagName === 'P') {
+            var innerP = cleanChildrenFrag.firstChild;
+            cleanChildrenFrag = outDoc.createDocumentFragment();
+            while (innerP.firstChild) cleanChildrenFrag.appendChild(innerP.firstChild);
+          }
+        }
+
+        outEl.appendChild(cleanChildrenFrag);
+
+        // Drop completely empty inline tags
+        if (/^(strong|em|u|s)$/.test(mappedTag) && !outEl.textContent.trim() && !outEl.querySelector('img, br')) {
+          return null;
+        }
+        return outEl;
+      }
+
+      var resultRoot = outDoc.createElement('div');
+      Array.prototype.forEach.call(doc.body.childNodes, function (child) {
+        var cleaned = cleanNode(child);
+        if (cleaned) resultRoot.appendChild(cleaned);
+      });
+
+      // Wrap loose top-level text/inline nodes into <p>
+      var finalRoot = outDoc.createElement('div');
+      var inlineBuffer = null;
+      function flushBuffer() {
+        if (!inlineBuffer) return;
+        if (inlineBuffer.textContent.trim() || inlineBuffer.querySelector('img')) {
+          finalRoot.appendChild(inlineBuffer);
+        }
+        inlineBuffer = null;
+      }
+
+      Array.prototype.slice.call(resultRoot.childNodes).forEach(function (node) {
+        var isBlock = node.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR)$/.test(node.tagName);
+        if (isBlock) {
+          flushBuffer();
+          if (node.tagName === 'P' && !node.textContent.trim() && !node.querySelector('img, br')) {
+            return;
+          }
+          finalRoot.appendChild(node);
+        } else {
+          if (node.nodeType === 3 && !node.nodeValue.trim() && !inlineBuffer) {
+            return;
+          }
+          if (!inlineBuffer) inlineBuffer = outDoc.createElement('p');
+          inlineBuffer.appendChild(node);
+        }
+      });
+      flushBuffer();
+
+      return finalRoot.innerHTML;
+    },
+
+    linkifySafeDom: function (containerEl) {
+      var ui = window.RavenmilleUI;
+      if (!containerEl || !containerEl.ownerDocument) return;
+      var doc = containerEl.ownerDocument;
+      var walker = doc.createTreeWalker(containerEl, NodeFilter.SHOW_TEXT, null);
+      var textNodes = [];
+      var current;
+      while ((current = walker.nextNode())) {
+        if (current.parentElement && current.parentElement.closest('a')) continue;
+        if (/https?:\/\/[^\s<>()]+/i.test(current.nodeValue || '')) {
+          textNodes.push(current);
+        }
+      }
+
+      textNodes.forEach(function (textNode) {
+        var text = textNode.nodeValue || '';
+        var regex = /(https?:\/\/[^\s<>()]+)/gi;
+        var frag = doc.createDocumentFragment();
+        var lastIdx = 0;
+        var match;
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIdx) {
+            frag.appendChild(doc.createTextNode(text.slice(lastIdx, match.index)));
+          }
+          var urlText = match[1];
+          var trailing = '';
+          while (/[.,;:!?)]$/.test(urlText)) {
+            trailing = urlText.slice(-1) + trailing;
+            urlText = urlText.slice(0, -1);
+          }
+          var safeUrl = ui.sanitizeUrl(urlText);
+          if (safeUrl) {
+            var a = doc.createElement('a');
+            a.setAttribute('href', safeUrl);
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+            a.textContent = urlText;
+            frag.appendChild(a);
+          } else {
+            frag.appendChild(doc.createTextNode(urlText));
+          }
+          if (trailing) {
+            frag.appendChild(doc.createTextNode(trailing));
+          }
+          lastIdx = regex.lastIndex;
+        }
+        if (lastIdx < text.length) {
+          frag.appendChild(doc.createTextNode(text.slice(lastIdx)));
+        }
+        if (textNode.parentNode) {
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      });
+    },
+
+    renderRichContent: function (rawContent) {
+      var ui = window.RavenmilleUI;
+      var raw = String(rawContent == null ? '' : rawContent).trim();
+      if (!raw) return '';
+
+      var hasHtmlTags = /<(?:p|h[1-6]|ul|ol|li|blockquote|figure|figcaption|img|div|strong|b|em|i|u|s|a|br|hr)\b[^>]*>/i.test(raw);
+      var sanitizedHtml = '';
+
+      if (hasHtmlTags) {
+        sanitizedHtml = ui.sanitizeRichHtml(raw);
+      } else {
+        sanitizedHtml = raw
+          .split(/\n+/)
+          .map(function (p) { return p.trim(); })
+          .filter(Boolean)
+          .map(function (p) { return '<p>' + ui.escapeHtml(p) + '</p>'; })
+          .join('');
+      }
+
+      var parser = new DOMParser();
+      var doc = parser.parseFromString('<body>' + sanitizedHtml + '</body>', 'text/html');
+      ui.linkifySafeDom(doc.body);
+      return doc.body.innerHTML;
+    },
+
+    extractPlainText: function (rawContent) {
+      var raw = String(rawContent == null ? '' : rawContent);
+      if (!raw.trim()) return '';
+      var parser = new DOMParser();
+      var doc = parser.parseFromString('<body>' + raw + '</body>', 'text/html');
+      return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+    },
+
+    extractFirstImageUrl: function (rawContent) {
+      var ui = window.RavenmilleUI;
+      var raw = String(rawContent == null ? '' : rawContent);
+      if (!raw || raw.indexOf('<img') === -1) return '';
+      var parser = new DOMParser();
+      var doc = parser.parseFromString('<body>' + raw + '</body>', 'text/html');
+      var img = doc.body.querySelector('img[src]');
+      if (!img) return '';
+      return ui.sanitizeUrl(img.getAttribute('src'), { allowDataImage: true });
     }
   };
 

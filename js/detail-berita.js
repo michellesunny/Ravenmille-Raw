@@ -42,14 +42,10 @@
 
     document.title = article.title + ' | Ravenmille';
     var metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && article.excerpt) {
-      metaDesc.setAttribute('content', article.excerpt.slice(0, 155));
+    if (metaDesc && (article.excerpt || article.content)) {
+      var descSource = article.excerpt || ui.extractPlainText(article.content);
+      metaDesc.setAttribute('content', descSource.slice(0, 155));
     }
-
-    var paragraphs = (article.content || '')
-      .split(/\n+/)
-      .map(function (p) { return p.trim(); })
-      .filter(Boolean);
 
     container.innerHTML =
       '<div class="kartu-utama" style="padding: 0; overflow: hidden;">' +
@@ -58,7 +54,7 @@
               ui.renderKendaraanImage(article.image_url, 'Ilustrasi berita ' + article.title, article.title) +
             '</div>'
           : '') +
-        '<div style="padding: 32px;">' +
+        '<div class="artikel-detail-body">' +
           '<div class="meta-row" style="margin-bottom: 12px;">' +
             '<span>' + ui.escapeHtml((article.category || 'BERITA').toUpperCase()) + '</span>' +
             '<span aria-hidden="true">·</span>' +
@@ -66,7 +62,7 @@
           '</div>' +
           '<h1 class="judul-halaman">' + ui.escapeHtml(article.title) + '</h1>' +
           '<div class="artikel-isi-paragraf">' +
-            paragraphs.map(function (p) { return '<p>' + ui.escapeHtml(p) + '</p>'; }).join('') +
+            ui.renderRichContent(article.content || '') +
           '</div>' +
         '</div>' +
       '</div>';
