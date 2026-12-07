@@ -168,6 +168,8 @@
         EM: 'em', I: 'em',
         U: 'u', S: 's', STRIKE: 's', DEL: 's',
         UL: 'ul', OL: 'ol', LI: 'li',
+        TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TFOOT: 'tfoot',
+        TR: 'tr', TH: 'th', TD: 'td', CAPTION: 'caption',
         BLOCKQUOTE: 'blockquote',
         FIGURE: 'figure', FIGCAPTION: 'figcaption',
         A: 'a', IMG: 'img'
@@ -254,7 +256,7 @@
         if (tag === 'DIV') {
           var alignClsDiv = getAlignClass(node);
           var hasBlockChild = Array.prototype.some.call(cleanChildrenFrag.childNodes, function (c) {
-            return c.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR)$/.test(c.tagName);
+            return c.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR|TABLE)$/.test(c.tagName);
           });
           if (!hasBlockChild && (cleanChildrenFrag.textContent.trim() || cleanChildrenFrag.querySelector('img, br'))) {
             var pFromDiv = outDoc.createElement('p');
@@ -311,13 +313,20 @@
         }
 
         var outEl = outDoc.createElement(mappedTag);
-        if (/^(p|h2|h3|h4|blockquote|figure|li)$/.test(mappedTag)) {
+        if (/^(p|h2|h3|h4|blockquote|figure|li|td|th|caption)$/.test(mappedTag)) {
           var alignCls = getAlignClass(node);
           if (alignCls) outEl.className = alignCls;
         }
 
-        // Unwrap single redundant <p> inside <li> (common in Google Docs / Word pastes)
-        if (mappedTag === 'li') {
+        if (mappedTag === 'td' || mappedTag === 'th') {
+          var colSpan = parseInt(node.getAttribute('colspan'), 10);
+          var rowSpan = parseInt(node.getAttribute('rowspan'), 10);
+          if (colSpan > 1 && colSpan <= 20) outEl.setAttribute('colspan', String(colSpan));
+          if (rowSpan > 1 && rowSpan <= 20) outEl.setAttribute('rowspan', String(rowSpan));
+        }
+
+        // Unwrap single redundant <p> inside <li>, <td>, <th> (common in Google Docs / Word pastes)
+        if (mappedTag === 'li' || mappedTag === 'td' || mappedTag === 'th') {
           while (cleanChildrenFrag.childNodes.length === 1 &&
                  cleanChildrenFrag.firstChild.nodeType === 1 &&
                  cleanChildrenFrag.firstChild.tagName === 'P') {
@@ -354,7 +363,7 @@
       }
 
       Array.prototype.slice.call(resultRoot.childNodes).forEach(function (node) {
-        var isBlock = node.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR)$/.test(node.tagName);
+        var isBlock = node.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR|TABLE)$/.test(node.tagName);
         if (isBlock) {
           flushBuffer();
           if (node.tagName === 'P' && !node.textContent.trim() && !node.querySelector('img, br')) {
@@ -429,12 +438,13 @@
       });
     },
 
-    renderRichContent: function (rawContent) {
+    renderRichContent: function (rawContent, options) {
       var ui = window.RavenmilleUI;
+      var opts = options || {};
       var raw = String(rawContent == null ? '' : rawContent).trim();
       if (!raw) return '';
 
-      var hasHtmlTags = /<(?:p|h[1-6]|ul|ol|li|blockquote|figure|figcaption|img|div|strong|b|em|i|u|s|a|br|hr)\b[^>]*>/i.test(raw);
+      var hasHtmlTags = /<(?:p|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|figure|figcaption|img|div|strong|b|em|i|u|s|a|br|hr)\b[^>]*>/i.test(raw);
       var sanitizedHtml = '';
 
       if (hasHtmlTags) {
@@ -451,6 +461,17 @@
       var parser = new DOMParser();
       var doc = parser.parseFromString('<body>' + sanitizedHtml + '</body>', 'text/html');
       ui.linkifySafeDom(doc.body);
+
+      if (!opts.editable) {
+        doc.body.querySelectorAll('table').forEach(function (tbl) {
+          if (tbl.parentElement && tbl.parentElement.classList.contains('rm-table-wrap')) return;
+          var wrap = doc.createElement('div');
+          wrap.className = 'rm-table-wrap';
+          tbl.parentNode.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        });
+      }
+
       return doc.body.innerHTML;
     },
 
@@ -918,7 +939,7 @@
     var nativeDescriptor = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
 
     function attachToInput(input) {
-      if (!input || input.getAttribute('data-rm-num-preview') === '1') return;
+      if (!input || input.getAttribute('data-rm-num-preview') === '1' || input.getAttribute('data-no-preview') === '1') return;
       input.setAttribute('data-rm-num-preview', '1');
 
       var previewEl = document.createElement('div');

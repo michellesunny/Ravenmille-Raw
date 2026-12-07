@@ -2401,6 +2401,96 @@ button, input, select, textarea {
   margin-right: auto;
 }
 
+.rm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25em 0;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.artikel-isi-paragraf table,
+.rte-editor-surface table,
+.rte-preview-surface table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.rte-editor-surface table {
+  margin: 1.15em 0;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background-color: #ffffff;
+}
+
+.rm-table-wrap table {
+  margin: 0;
+}
+
+.artikel-isi-paragraf caption,
+.rte-editor-surface caption,
+.rte-preview-surface caption {
+  padding: 10px 14px 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  text-align: left;
+}
+
+.artikel-isi-paragraf th,
+.rte-editor-surface th,
+.rte-preview-surface th {
+  background-color: rgba(22, 36, 71, 0.94);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 10px 13px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  vertical-align: middle;
+}
+
+.artikel-isi-paragraf td,
+.rte-editor-surface td,
+.rte-preview-surface td {
+  padding: 10px 13px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  color: var(--color-ink-secondary);
+  vertical-align: top;
+}
+
+.artikel-isi-paragraf tbody tr:nth-child(even) td,
+.rte-preview-surface tbody tr:nth-child(even) td {
+  background-color: rgba(241, 245, 249, 0.56);
+}
+
+.rte-editor-surface td,
+.rte-editor-surface th {
+  min-width: 78px;
+}
+
+.artikel-isi-paragraf th.rm-align-center,
+.artikel-isi-paragraf td.rm-align-center,
+.rte-editor-surface th.rm-align-center,
+.rte-editor-surface td.rm-align-center,
+.rte-preview-surface th.rm-align-center,
+.rte-preview-surface td.rm-align-center {
+  text-align: center;
+}
+
+.artikel-isi-paragraf th.rm-align-right,
+.artikel-isi-paragraf td.rm-align-right,
+.rte-editor-surface th.rm-align-right,
+.rte-editor-surface td.rm-align-right,
+.rte-preview-surface th.rm-align-right,
+.rte-preview-surface td.rm-align-right {
+  text-align: right;
+}
+
 .rm-align-left { text-align: left; }
 .rm-align-center { text-align: center; }
 .rm-align-right { text-align: right; }
@@ -2549,6 +2639,41 @@ button, input, select, textarea {
   padding: 7px 12px;
   font-size: 0.84rem;
   flex: 1 1 160px;
+}
+
+.rte-table-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.rte-table-field .form-input {
+  width: 72px;
+  min-width: 72px;
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.rte-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.rte-table-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.14);
 }
 
 .rte-editor-surface,

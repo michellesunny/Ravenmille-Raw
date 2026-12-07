@@ -535,7 +535,11 @@
       var text = ui.extractPlainText(editor.innerHTML);
       var words = text ? text.split(/\s+/).filter(Boolean).length : 0;
       var imgs = editor.querySelectorAll('img').length;
-      wordCountEl.textContent = words + ' kata' + (imgs ? ' · ' + imgs + ' gambar' : '');
+      var tbls = editor.querySelectorAll('table').length;
+      var metaParts = [words + ' kata'];
+      if (tbls) metaParts.push(tbls + ' tabel');
+      if (imgs) metaParts.push(imgs + ' gambar');
+      wordCountEl.textContent = metaParts.join(' · ');
     }
   }
 
@@ -768,6 +772,7 @@
       previewBtn.addEventListener('click', function () {
         if (el('rte-link-popover')) el('rte-link-popover').hidden = true;
         if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+        if (el('rte-table-popover')) el('rte-table-popover').hidden = true;
         setNewsPreviewMode(!rtePreviewActive);
       });
     }
@@ -782,6 +787,7 @@
       linkBtn.addEventListener('click', function () {
         if (rtePreviewActive) setNewsPreviewMode(false);
         if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+        if (el('rte-table-popover')) el('rte-table-popover').hidden = true;
         saveEditorSelection();
         var willOpen = linkPopover.hidden;
         linkPopover.hidden = !willOpen;
@@ -850,6 +856,7 @@
       imgBtn.addEventListener('click', function () {
         if (rtePreviewActive) setNewsPreviewMode(false);
         if (linkPopover) linkPopover.hidden = true;
+        if (el('rte-table-popover')) el('rte-table-popover').hidden = true;
         saveEditorSelection();
         var willOpen = imgPopover.hidden;
         imgPopover.hidden = !willOpen;
@@ -903,6 +910,194 @@
         }
       });
     }
+
+    // Table Popover & Active Table Operations
+    var tblBtn = el('rte-btn-table');
+    var tblPopover = el('rte-table-popover');
+    var tblRowsInput = el('rte-table-rows');
+    var tblColsInput = el('rte-table-cols');
+    var tblHeaderCheck = el('rte-table-header');
+    var tblEditActions = el('rte-table-edit-actions');
+
+    function getActiveTableContext() {
+      var refNode = null;
+      if (rteSavedRange) {
+        refNode = rteSavedRange.startContainer;
+      } else {
+        var sel = window.getSelection();
+        refNode = sel && sel.anchorNode ? sel.anchorNode : null;
+      }
+      if (!refNode) return null;
+      var elNode = refNode.nodeType === 1 ? refNode : refNode.parentElement;
+      if (!elNode || !elNode.closest) return null;
+      var cell = elNode.closest('td, th');
+      var row = elNode.closest('tr');
+      var table = elNode.closest('table');
+      if (!table || !editor.contains(table)) return null;
+      return { table: table, row: row, cell: cell };
+    }
+
+    if (tblBtn && tblPopover) {
+      tblBtn.addEventListener('click', function () {
+        if (rtePreviewActive) setNewsPreviewMode(false);
+        if (linkPopover) linkPopover.hidden = true;
+        if (imgPopover) imgPopover.hidden = true;
+        saveEditorSelection();
+        var willOpen = tblPopover.hidden;
+        tblPopover.hidden = !willOpen;
+        if (willOpen && tblEditActions) {
+          var ctx = getActiveTableContext();
+          tblEditActions.hidden = !ctx;
+        }
+      });
+
+      el('rte-table-close').addEventListener('click', function () {
+        tblPopover.hidden = true;
+      });
+
+      el('rte-table-apply').addEventListener('click', function () {
+        var rows = Math.max(1, Math.min(20, parseInt(tblRowsInput.value, 10) || 3));
+        var cols = Math.max(1, Math.min(10, parseInt(tblColsInput.value, 10) || 3));
+        var withHeader = Boolean(tblHeaderCheck && tblHeaderCheck.checked);
+
+        var htmlParts = ['<table>'];
+        var bodyStartRow = 0;
+        if (withHeader) {
+          htmlParts.push('<thead><tr>');
+          for (var c = 1; c <= cols; c++) {
+            htmlParts.push('<th>Kolom ' + c + '</th>');
+          }
+          htmlParts.push('</tr></thead>');
+          bodyStartRow = 1;
+        }
+        var dataRowsCount = withHeader ? Math.max(1, rows - 1) : rows;
+        htmlParts.push('<tbody>');
+        for (var r = 0; r < dataRowsCount; r++) {
+          htmlParts.push('<tr>');
+          for (var c2 = 0; c2 < cols; c2++) {
+            htmlParts.push('<td>' + (r === 0 && !withHeader && bodyStartRow === 0 ? 'Data' : '<br>') + '</td>');
+          }
+          htmlParts.push('</tr>');
+        }
+        htmlParts.push('</tbody></table><p><br></p>');
+
+        insertSafeHtmlAtCursor(htmlParts.join(''));
+        tblPopover.hidden = true;
+      });
+
+      if (tblEditActions) {
+        tblEditActions.addEventListener('click', function (e) {
+          var opBtn = e.target.closest('[data-rte-table-op]');
+          if (!opBtn) return;
+          var op = opBtn.getAttribute('data-rte-table-op');
+          var ctx = getActiveTableContext();
+          if (!ctx) return;
+
+          var table = ctx.table;
+          var activeRow = ctx.row;
+          var activeCell = ctx.cell;
+
+          if (op === 'del-table') {
+            table.remove();
+            tblEditActions.hidden = true;
+            tblPopover.hidden = true;
+            syncNewsEditorOutputs();
+            return;
+          }
+
+          if (op === 'add-row') {
+            var refRow = activeRow || table.rows[table.rows.length - 1];
+            var colCount = refRow ? refRow.cells.length : 1;
+            var tbody = table.tBodies[0] || table;
+            var newTr = document.createElement('tr');
+            for (var i = 0; i < colCount; i++) {
+              var newTd = document.createElement('td');
+              newTd.innerHTML = '<br>';
+              newTr.appendChild(newTd);
+            }
+            if (activeRow && activeRow.parentElement === tbody && activeRow.nextSibling) {
+              tbody.insertBefore(newTr, activeRow.nextSibling);
+            } else {
+              tbody.appendChild(newTr);
+            }
+          } else if (op === 'del-row') {
+            if (table.rows.length <= 1) {
+              table.remove();
+              tblEditActions.hidden = true;
+              tblPopover.hidden = true;
+            } else if (activeRow) {
+              activeRow.remove();
+            }
+          } else if (op === 'add-col') {
+            var insertColIdx = activeCell ? activeCell.cellIndex + 1 : -1;
+            Array.prototype.forEach.call(table.rows, function (tr) {
+              var isHeaderRow = (tr.parentElement && tr.parentElement.tagName === 'THEAD') || (tr.cells[0] && tr.cells[0].tagName === 'TH');
+              var cell = document.createElement(isHeaderRow ? 'th' : 'td');
+              cell.innerHTML = isHeaderRow ? 'Kolom Baru' : '<br>';
+              if (insertColIdx >= 0 && insertColIdx < tr.cells.length) {
+                tr.insertBefore(cell, tr.cells[insertColIdx]);
+              } else {
+                tr.appendChild(cell);
+              }
+            });
+          } else if (op === 'del-col') {
+            if (!activeCell) return;
+            var colIdx = activeCell.cellIndex;
+            var maxCols = table.rows[0] ? table.rows[0].cells.length : 0;
+            if (maxCols <= 1) {
+              table.remove();
+              tblEditActions.hidden = true;
+              tblPopover.hidden = true;
+            } else {
+              Array.prototype.forEach.call(table.rows, function (tr) {
+                if (tr.cells[colIdx]) tr.cells[colIdx].remove();
+              });
+            }
+          }
+
+          syncNewsEditorOutputs();
+        });
+      }
+    }
+
+    // Tab navigation inside table cells
+    editor.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var sel = window.getSelection();
+      if (!sel || !sel.anchorNode) return;
+      var baseNode = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      var cell = baseNode && baseNode.closest ? baseNode.closest('td, th') : null;
+      if (!cell || !editor.contains(cell)) return;
+      var table = cell.closest('table');
+      if (!table) return;
+
+      e.preventDefault();
+      var cells = Array.prototype.slice.call(table.querySelectorAll('th, td'));
+      var idx = cells.indexOf(cell);
+      var nextCell = e.shiftKey ? cells[idx - 1] : cells[idx + 1];
+      if (!nextCell && !e.shiftKey) {
+        // Auto-add a row when pressing Tab on the very last cell
+        var tbody = table.tBodies[0] || table;
+        var colsInRow = cell.parentElement ? cell.parentElement.cells.length : 1;
+        var extraRow = document.createElement('tr');
+        for (var k = 0; k < colsInRow; k++) {
+          var td = document.createElement('td');
+          td.innerHTML = '<br>';
+          extraRow.appendChild(td);
+        }
+        tbody.appendChild(extraRow);
+        nextCell = extraRow.cells[0];
+        syncNewsEditorOutputs();
+      }
+      if (nextCell) {
+        var range = document.createRange();
+        range.selectNodeContents(nextCell);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        saveEditorSelection();
+      }
+    });
 
     // Smart Paste: handles images, Google Docs / Microsoft Word rich HTML, and plain text
     editor.addEventListener('paste', async function (e) {
@@ -987,6 +1182,7 @@
     if (el('berita-gambar')) el('berita-gambar').value = '';
     if (el('rte-link-popover')) el('rte-link-popover').hidden = true;
     if (el('rte-image-popover')) el('rte-image-popover').hidden = true;
+    if (el('rte-table-popover')) el('rte-table-popover').hidden = true;
     setNewsPreviewMode(false);
     syncNewsEditorOutputs();
     el('btn-simpan-berita').textContent = 'Simpan Berita';
@@ -1004,7 +1200,7 @@
     el('berita-ringkasan').value = r.excerpt || '';
     var editor = el('berita-editor');
     if (editor) {
-      editor.innerHTML = ui.renderRichContent(r.content || '');
+      editor.innerHTML = ui.renderRichContent(r.content || '', { editable: true });
     }
     el('berita-isi').value = editor ? editor.innerHTML : (r.content || '');
     setNewsPreviewMode(false);
@@ -1022,9 +1218,9 @@
     var rawHtml = editor ? editor.innerHTML : el('berita-isi').value;
     var content = ui.sanitizeRichHtml(rawHtml);
     var plainText = ui.extractPlainText(content);
-    var hasImage = content.indexOf('<img') !== -1;
+    var hasRichBlock = content.indexOf('<img') !== -1 || content.indexOf('<table') !== -1;
 
-    if (!title || (!plainText && !hasImage)) {
+    if (!title || (!plainText && !hasRichBlock)) {
       showStatus('berita-status-msg', 'Judul dan isi berita wajib diisi.', false);
       return;
     }
