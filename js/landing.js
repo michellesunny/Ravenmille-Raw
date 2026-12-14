@@ -76,6 +76,26 @@
     // 4. Form Konsultasi / Pencarian Kendaraan (Tersambung ke Supabase + localStorage fallback)
     var inquiryForm = document.getElementById('form-konsultasi-kendaraan');
     if (inquiryForm) {
+      var prefillConsultationFromAuth = function (user) {
+        var activeUser = user || (window.RavenmilleAuth && typeof window.RavenmilleAuth.getUser === 'function' ? window.RavenmilleAuth.getUser() : null);
+        if (!activeUser) return;
+        var namaEl = document.getElementById('konsultasi-nama');
+        var emailEl = document.getElementById('konsultasi-email');
+        var fullName = String((activeUser.user_metadata && (activeUser.user_metadata.full_name || activeUser.user_metadata.name)) || '').trim();
+        var userEmail = String(activeUser.email || '').trim();
+        if (namaEl && !namaEl.value.trim() && fullName) {
+          namaEl.value = fullName;
+        }
+        if (emailEl && !emailEl.value.trim() && userEmail) {
+          emailEl.value = userEmail;
+        }
+      };
+
+      prefillConsultationFromAuth();
+      window.addEventListener('ravenmille:authchange', function (evt) {
+        prefillConsultationFromAuth(evt && evt.detail ? evt.detail.user : null);
+      });
+
       inquiryForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -174,6 +194,7 @@
           '<a href="' + targetTool.href + '" style="text-decoration: underline; font-weight: 800;">' + targetTool.label + '</a>.</div>';
         feedbackBox.hidden = false;
         inquiryForm.reset();
+        prefillConsultationFromAuth();
       });
     }
 

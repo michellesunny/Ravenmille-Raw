@@ -5,24 +5,6 @@
 (function () {
   'use strict';
 
-  var BUILTIN_PRESETS = [
-    { id: 'avanza-15-g-cvt', name: 'Toyota Avanza 1.5 G CVT', price: 276700000, condition: 'baru', fuelType: 'ron92', fuelEff: 13.5 },
-    { id: 'xpander-ultimate-cvt', name: 'Mitsubishi Xpander Ultimate CVT', price: 315900000, condition: 'baru', fuelType: 'ron92', fuelEff: 12.0 },
-    { id: 'brio-satya-e-cvt', name: 'Honda Brio Satya E CVT', price: 198300000, condition: 'baru', fuelType: 'ron90', fuelEff: 16.5 },
-    { id: 'honda-wr-v-rs', name: 'Honda WR-V 1.5 RS Sensing', price: 324100000, condition: 'baru', fuelType: 'ron92', fuelEff: 13.0 },
-    { id: 'wuling-binguo-ev', name: 'Wuling BinguoEV 410km Premium', price: 372000000, condition: 'baru', fuelType: 'listrik', fuelEff: 8.2 },
-    { id: 'innova-zenix-hybrid', name: 'Toyota Innova Zenix 2.0 V Hybrid', price: 541750000, condition: 'baru', fuelType: 'ron92', fuelEff: 17.5 },
-    { id: 'avanza-veloz-2018', name: 'Toyota Avanza Veloz 1.5 AT 2018 (Bekas)', price: 165000000, condition: 'bekas', fuelType: 'ron90', fuelEff: 11.5 },
-    { id: 'innova-reborn-diesel', name: 'Toyota Innova Reborn 2.4 V Diesel 2019 (Bekas)', price: 345000000, condition: 'bekas', fuelType: 'solar_dex', fuelEff: 12.8 }
-  ];
-
-  var COMPARISON_PAIRS = {
-    'avanza-vs-xpander': ['avanza-15-g-cvt', 'xpander-ultimate-cvt'],
-    'brio-vs-wrv': ['brio-satya-e-cvt', 'honda-wr-v-rs'],
-    'zenix-vs-reborn': ['innova-zenix-hybrid', 'innova-reborn-diesel'],
-    'binguo-vs-wrv': ['wuling-binguo-ev', 'honda-wr-v-rs']
-  };
-
   var FUEL_PRICES = {
     ron90: 10000,
     ron92: 12950,
@@ -32,7 +14,7 @@
 
   var state = {
     periodYears: 3,
-    presets: BUILTIN_PRESETS.slice(),
+    presets: [],
     slots: {
       kandidat1: { condition: 'baru' },
       kandidat2: { condition: 'baru' }
@@ -102,14 +84,19 @@
       var select = el(slotKey + '-preset');
       if (!select) return;
       var currentVal = select.value;
-      select.innerHTML = '<option value="">Pilih model acuan...</option>';
+      var placeholder = state.presets.length
+        ? 'Pilih unit dari database...'
+        : 'Belum ada unit di database';
+      select.innerHTML = '<option value="">' + placeholder + '</option>';
       state.presets.forEach(function (p) {
         var opt = document.createElement('option');
         opt.value = p.id;
         opt.textContent = p.name;
         select.appendChild(opt);
       });
-      if (currentVal) select.value = currentVal;
+      if (currentVal && state.presets.some(function (p) { return p.id === currentVal; })) {
+        select.value = currentVal;
+      }
     });
   }
 
@@ -221,44 +208,51 @@
     window.location.href = 'hasil-komparasi.html';
   }
 
-  async function mergeSupabasePresets() {
-    if (!window.RAVENMILLE_SUPABASE) return;
+  async function loadSupabasePresets() {
+    if (!window.RAVENMILLE_SUPABASE) {
+      populatePresetSelects();
+      return;
+    }
     try {
       var res = await window.RAVENMILLE_SUPABASE
         .from('vehicles')
         .select('*')
         .eq('is_active', true)
-        .order('sort_order');
-      if (!res.error && res.data && res.data.length > 0) {
-        var existingNames = state.presets.map(function (p) { return p.name.toLowerCase(); });
-        res.data.forEach(function (v) {
-          if (existingNames.indexOf(v.name.toLowerCase()) === -1) {
-            state.presets.unshift({
-              id: 'sb-' + v.id,
-              name: v.name,
-              price: Number(v.price) || 250000000,
-              condition: 'baru',
-              fuelType: 'ron92',
-              fuelEff: Number(v.fuel_eff) || 12,
-              service: Number(v.service),
-              tax: Number(v.tax),
-              insurance: Number(v.insurance)
-            });
-          }
+        .order('sort_order')
+        .order('created_at');
+      if (!res.error && Array.isArray(res.data)) {
+        state.presets = res.data.map(function (v) {
+          return {
+            id: String(v.id),
+            name: v.name,
+            price: Number(v.price) || 0,
+            condition: 'baru',
+            fuelType: 'ron92',
+            fuelEff: Number(v.fuel_eff) || 12,
+            service: v.service != null ? Number(v.service) : undefined,
+            tax: v.tax != null ? Number(v.tax) : undefined,
+            insurance: v.insurance != null ? Number(v.insurance) : undefined
+          };
         });
         populatePresetSelects();
+        if (state.presets.length >= 1 && !el('kandidat1-nama').value.trim()) {
+          el('kandidat1-preset').value = state.presets[0].id;
+          applyPresetToSlot('kandidat1', state.presets[0].id);
+        }
+        if (state.presets.length >= 2 && !el('kandidat2-nama').value.trim()) {
+          el('kandidat2-preset').value = state.presets[1].id;
+          applyPresetToSlot('kandidat2', state.presets[1].id);
+        }
       }
     } catch (e) {
-      // Keep built-in presets on error
+      state.presets = [];
+      populatePresetSelects();
     }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     populatePresetSelects();
-    el('kandidat1-preset').value = 'avanza-15-g-cvt';
-    el('kandidat2-preset').value = 'xpander-ultimate-cvt';
-    applyPresetToSlot('kandidat1', 'avanza-15-g-cvt');
-    applyPresetToSlot('kandidat2', 'xpander-ultimate-cvt');
+    updateSummary();
 
     document.querySelectorAll('.tombol-periode-komparasi').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -267,17 +261,6 @@
           other.classList.toggle('is-active', other === btn);
         });
         updateSummary();
-      });
-    });
-
-    document.querySelectorAll('[data-duel-preset]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var pair = COMPARISON_PAIRS[btn.getAttribute('data-duel-preset')];
-        if (!pair) return;
-        el('kandidat1-preset').value = pair[0];
-        el('kandidat2-preset').value = pair[1];
-        applyPresetToSlot('kandidat1', pair[0]);
-        applyPresetToSlot('kandidat2', pair[1]);
       });
     });
 
@@ -308,6 +291,6 @@
     });
 
     el('btn-proses-komparasi').addEventListener('click', submitComparison);
-    mergeSupabasePresets();
+    loadSupabasePresets();
   });
 })();

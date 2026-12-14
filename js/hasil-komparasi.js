@@ -5,40 +5,6 @@
 (function () {
   'use strict';
 
-  var DEFAULT_COMPARISON = {
-    period: 3,
-    v1: {
-      name: 'Toyota Avanza 1.5 G CVT',
-      price: 276700000,
-      condition: 'baru',
-      paymentMethod: 'kredit',
-      dpPct: 20,
-      creditRatePct: 6.5,
-      fuelType: 'ron92',
-      fuelPrice: 12950,
-      fuelEff: 13.5,
-      kmYear: 15000,
-      service: 3500000,
-      tax: 4200000,
-      insurance: 4800000
-    },
-    v2: {
-      name: 'Mitsubishi Xpander Ultimate CVT',
-      price: 315900000,
-      condition: 'baru',
-      paymentMethod: 'kredit',
-      dpPct: 20,
-      creditRatePct: 6.5,
-      fuelType: 'ron92',
-      fuelPrice: 12950,
-      fuelEff: 12.0,
-      kmYear: 15000,
-      service: 4100000,
-      tax: 4850000,
-      insurance: 5600000
-    }
-  };
-
   var state = {
     data: null,
     periodYears: 3,
@@ -219,6 +185,18 @@
     a.click();
   }
 
+  function showEmptyState() {
+    el('hasil-verdict-judul').textContent = 'Belum Ada Data Komparasi';
+    el('hasil-verdict-deskripsi').textContent =
+      'Pilih dan bandingkan dua kandidat kendaraan terlebih dahulu di halaman Komparasi untuk melihat matriks perbandingan finansial.';
+    var controls = el('hasil-komparasi-controls');
+    if (controls) controls.hidden = true;
+    var emptyCta = el('hasil-komparasi-empty-cta');
+    if (emptyCta) emptyCta.hidden = false;
+    var details = el('hasil-komparasi-details');
+    if (details) details.hidden = true;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var parsed = null;
     try {
@@ -228,7 +206,12 @@
       parsed = null;
     }
 
-    state.data = parsed && parsed.v1 && parsed.v2 ? parsed : DEFAULT_COMPARISON;
+    if (!parsed || !parsed.v1 || !parsed.v2) {
+      showEmptyState();
+      return;
+    }
+
+    state.data = parsed;
     state.periodYears = Number(state.data.period) || 3;
 
     document.querySelectorAll('.tombol-periode-hasil').forEach(function (btn) {

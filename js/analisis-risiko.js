@@ -468,28 +468,6 @@
     }
   }
 
-  function applySampleCase(sampleKey) {
-    if (sampleKey === 'hrv-2017') {
-      el('risiko-model').value = 'Honda HR-V 1.5 E CVT 2017';
-      el('risiko-tahun').value = '2017';
-      el('risiko-odometer').value = '88000';
-      el('risiko-transmisi').value = 'matic_cvt';
-      el('risiko-bodi').value = 'suv';
-      el('risiko-servis').value = 'tidak_lengkap';
-      el('risiko-insiden').value = 'bebas_insiden';
-    } else if (sampleKey === 'avanza-2020') {
-      el('risiko-model').value = 'Toyota Avanza 1.3 G AT 2020';
-      el('risiko-tahun').value = '2020';
-      el('risiko-odometer').value = '48000';
-      el('risiko-transmisi').value = 'matic_at';
-      el('risiko-bodi').value = 'mpv';
-      el('risiko-servis').value = 'resmi_lengkap';
-      el('risiko-insiden').value = 'bebas_insiden';
-    }
-    updateValidationState();
-    runRiskEvaluation();
-  }
-
   function onFormChanged() {
     updateValidationState();
     renderChecklist();
@@ -531,12 +509,6 @@
         renderChecklist();
       });
     }
-
-    document.querySelectorAll('[data-contoh-risiko]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        applySampleCase(btn.getAttribute('data-contoh-risiko'));
-      });
-    });
 
     document.querySelectorAll('[data-checklist-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {

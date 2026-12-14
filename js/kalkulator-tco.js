@@ -1,90 +1,32 @@
 /* ==========================================================================
    Ravenmille – Kalkulator Total Cost of Ownership (TCO)
-   Mendukung data live dari Supabase + fallback katalog kendaraan Indonesia.
+   Mengambil katalog kendaraan langsung dari Supabase (vehicles) + Input Manual.
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var FALLBACK_VEHICLES = [
-    {
-      id: 'fallback-avanza',
-      name: 'Toyota Avanza 1.5 G CVT',
-      brand: 'Toyota',
-      category: 'LMPV Populer',
-      price: 276700000,
-      fuelEff: 13.5,
-      fuelPrice: 12950,
-      kmYear: 15000,
-      service: 3500000,
-      insurance: 4800000,
-      tax: 4200000,
-      imageUrl: ''
-    },
-    {
-      id: 'fallback-brio',
-      name: 'Honda Brio Satya E CVT',
-      brand: 'Honda',
-      category: 'LCGC City Car',
-      price: 198300000,
-      fuelEff: 16.5,
-      fuelPrice: 10000,
-      kmYear: 15000,
-      service: 2500000,
-      insurance: 3500000,
-      tax: 2950000,
-      imageUrl: ''
-    },
-    {
-      id: 'fallback-xpander',
-      name: 'Mitsubishi Xpander Ultimate CVT',
-      brand: 'Mitsubishi',
-      category: 'LMPV Keluarga',
-      price: 315900000,
-      fuelEff: 12.0,
-      fuelPrice: 12950,
-      kmYear: 15000,
-      service: 4100000,
-      insurance: 5600000,
-      tax: 4850000,
-      imageUrl: ''
-    },
-    {
-      id: 'fallback-zenix',
-      name: 'Toyota Innova Zenix 2.0 V Hybrid',
-      brand: 'Toyota',
-      category: 'MPV Hybrid',
-      price: 541750000,
-      fuelEff: 17.5,
-      fuelPrice: 12950,
-      kmYear: 15000,
-      service: 3900000,
-      insurance: 7200000,
-      tax: 7800000,
-      imageUrl: ''
-    },
-    {
-      id: 'fallback-hrv',
-      name: 'Honda HR-V 1.5 SE CVT (Bekas 2022)',
-      brand: 'Honda',
-      category: 'Compact SUV',
-      price: 325000000,
-      fuelEff: 13.2,
-      fuelPrice: 12950,
-      kmYear: 15000,
-      service: 4200000,
-      insurance: 5400000,
-      tax: 5100000,
-      imageUrl: ''
-    }
-  ];
-
   var CUMULATIVE_DEPRECIATION = [0, 0.15, 0.245, 0.32, 0.39, 0.46];
+  var PROVINCE_TAX_RULES = {
+    dki_jakarta: { label: 'DKI Jakarta', rate: 0.02, opsenRate: 0, rateLabel: '2,00%' },
+    jawa_tengah: { label: 'Jawa Tengah', rate: 0.0105, opsenRate: 0.66, rateLabel: '1,05%' },
+    jawa_barat: { label: 'Jawa Barat', rate: 0.0112, opsenRate: 0.66, rateLabel: '1,12%' },
+    jawa_timur: { label: 'Jawa Timur', rate: 0.012, opsenRate: 0.66, rateLabel: '1,20%' },
+    banten: { label: 'Banten', rate: 0.011, opsenRate: 0.66, rateLabel: '1,10%' },
+    di_yogyakarta: { label: 'DI Yogyakarta', rate: 0.009, opsenRate: 0.66, rateLabel: '0,90%' },
+    bali: { label: 'Bali', rate: 0.01, opsenRate: 0.66, rateLabel: '1,00%' },
+    sumatera_utara: { label: 'Sumatera Utara', rate: 0.01, opsenRate: 0.66, rateLabel: '1,00%' },
+    sumatera_selatan: { label: 'Sumatera Selatan', rate: 0.011, opsenRate: 0.66, rateLabel: '1,10%' },
+    sulawesi_selatan: { label: 'Sulawesi Selatan', rate: 0.009, opsenRate: 0.66, rateLabel: '0,90%' },
+    kalimantan_timur: { label: 'Kalimantan Timur', rate: 0.008, opsenRate: 0.66, rateLabel: '0,80%' },
+    lainnya_non_dki: { label: 'Provinsi Lainnya', rate: 0.011, opsenRate: 0.66, rateLabel: '1,10%' }
+  };
+
   var COST_COMPONENTS = [
     { key: 'dep', label: 'Depresiasi Nilai', color: '#94A3B8' },
     { key: 'fuel', label: 'BBM / Energi', color: '#2563EB' },
     { key: 'svc', label: 'Servis & Sparepart', color: '#F59E0B' },
-    { key: 'tax', label: 'Pajak (PKB)', color: '#059669' },
+    { key: 'tax', label: 'Pajak (PKB + Opsen)', color: '#059669' },
     { key: 'ins', label: 'Asuransi', color: '#7C3AED' },
     { key: 'int', label: 'Bunga Pembiayaan', color: '#E11D48' }
   ];
@@ -94,7 +36,9 @@
     periodYears: 3,
     vehicleList: [],
     selectedId: null,
-    vehicleName: 'Toyota Avanza 1.5 G CVT',
+    vehicleName: 'Kendaraan Kustom',
+    taxMode: 'auto',
+    njkbTouched: false,
     isAnalyzed: false,
     isLoading: true,
     searchQuery: '',
@@ -196,7 +140,10 @@
     }).join('');
 
     if (!filtered.length) {
-      cardsHtml = '<div class="status-banner is-warning" style="min-width: 260px; align-self: center;">Tidak ada model yang cocok dengan pencarian Anda. Gunakan opsi Input Manual di samping.</div>';
+      var emptyMsg = state.vehicleList.length === 0
+        ? 'Belum ada unit kendaraan tersimpan di database. Gunakan opsi Input Manual di samping untuk menghitung kendaraan Anda.'
+        : 'Tidak ada model yang cocok dengan pencarian Anda. Gunakan opsi Input Manual di samping.';
+      cardsHtml = '<div class="status-banner is-warning" style="min-width: 260px; align-self: center;">' + emptyMsg + '</div>';
     }
 
     grid.innerHTML = customCard + cardsHtml;
@@ -208,13 +155,22 @@
 
     if (vehicleId === 'custom') {
       state.vehicleName = 'Kendaraan Kustom';
+      state.njkbTouched = false;
       el('input-nama-kendaraan').value = '';
       el('input-nama-kendaraan').placeholder = 'Contoh: Daihatsu Terios R AT 2020';
+      el('input-harga-beli').value = '';
+      el('input-efisiensi-bbm').value = '';
+      el('input-biaya-servis').value = '';
+      el('input-premi-asuransi').value = '';
+      el('input-njkb-pajak').value = '';
+      el('input-pajak-pkb').value = '';
       el('langkah-2-judul').textContent = 'Parameter Kendaraan Kustom';
+      setTaxMode('auto');
     } else {
       var found = state.vehicleList.find(function (v) { return v.id === vehicleId; });
       if (!found) return;
       state.vehicleName = found.name;
+      state.njkbTouched = false;
       el('input-nama-kendaraan').value = found.name;
       el('langkah-2-judul').textContent = 'Parameter: ' + found.name;
       el('input-harga-beli').value = found.price;
@@ -223,7 +179,14 @@
       el('input-jarak-tahunan').value = found.kmYear || 15000;
       el('input-biaya-servis').value = found.service;
       el('input-premi-asuransi').value = found.insurance;
-      el('input-pajak-pkb').value = found.tax;
+      syncNjkbFromPrice();
+      if (found.tax > 0) {
+        el('input-pajak-pkb').value = found.tax;
+        setTaxMode('manual_total');
+      } else {
+        el('input-pajak-pkb').value = '';
+        setTaxMode('auto');
+      }
     }
 
     renderVehicleCatalog();
@@ -240,7 +203,7 @@
           .order('sort_order')
           .order('created_at');
 
-        if (!res.error && res.data && res.data.length > 0) {
+        if (!res.error && Array.isArray(res.data)) {
           state.vehicleList = res.data.map(function (v) {
             return {
               id: v.id,
@@ -258,13 +221,13 @@
             };
           });
         } else {
-          state.vehicleList = FALLBACK_VEHICLES;
+          state.vehicleList = [];
         }
       } catch (err) {
-        state.vehicleList = FALLBACK_VEHICLES;
+        state.vehicleList = [];
       }
     } else {
-      state.vehicleList = FALLBACK_VEHICLES;
+      state.vehicleList = [];
     }
 
     state.isLoading = false;
@@ -288,13 +251,157 @@
     el('kolom-bunga-kredit').hidden = !isCredit;
   }
 
+  function getSelectedProvinceRule() {
+    var select = el('input-provinsi-pajak');
+    var key = select ? select.value : 'jawa_tengah';
+    return PROVINCE_TAX_RULES[key] || PROVINCE_TAX_RULES.jawa_tengah;
+  }
+
+  function syncNjkbFromPrice() {
+    if (state.njkbTouched) return;
+    var njkbEl = el('input-njkb-pajak');
+    if (!njkbEl) return;
+    var price = readNumeric('input-harga-beli');
+    njkbEl.value = price > 0 ? Math.round(price * 0.75) : '';
+  }
+
+  function computeTaxBreakdown() {
+    var rule = getSelectedProvinceRule();
+    var price = readNumeric('input-harga-beli');
+    var njkbInput = el('input-njkb-pajak');
+    var njkb = njkbInput ? (parseFloat(njkbInput.value) || 0) : 0;
+    if (!state.njkbTouched && price > 0) {
+      njkb = Math.round(price * 0.75);
+    }
+
+    var mode = state.taxMode;
+    var pkbPokok = 0;
+    var opsenRate = rule.opsenRate;
+    var opsenAmount = 0;
+    var totalTax = 0;
+
+    if (mode === 'auto') {
+      pkbPokok = Math.round(Math.max(0, njkb) * rule.rate);
+      opsenAmount = Math.round(pkbPokok * opsenRate);
+      totalTax = pkbPokok + opsenAmount;
+    } else if (mode === 'manual_pokok') {
+      pkbPokok = Math.round(Math.max(0, readNumeric('input-pajak-pkb')));
+      opsenAmount = Math.round(pkbPokok * opsenRate);
+      totalTax = pkbPokok + opsenAmount;
+    } else {
+      totalTax = Math.round(Math.max(0, readNumeric('input-pajak-pkb')));
+      pkbPokok = totalTax;
+      opsenRate = 0;
+      opsenAmount = 0;
+    }
+
+    return {
+      mode: mode,
+      provinceLabel: rule.label,
+      rateLabel: rule.rateLabel,
+      opsenRate: opsenRate,
+      njkb: Math.max(0, njkb),
+      pkbPokok: pkbPokok,
+      opsenAmount: opsenAmount,
+      totalTax: totalTax
+    };
+  }
+
+  function updateTaxBreakdownUI() {
+    var ui = window.RavenmilleUI;
+    var rule = getSelectedProvinceRule();
+    var tb = computeTaxBreakdown();
+
+    var infoEl = el('pajak-provinsi-info');
+    if (infoEl) {
+      if (rule.opsenRate === 0) {
+        infoEl.textContent = 'DKI Jakarta tidak mengenakan Opsen PKB (0%). Tarif PKB pokok ' + rule.rateLabel + ' dari NJKB.';
+      } else {
+        infoEl.textContent = rule.label + ': tarif PKB pokok ~' + rule.rateLabel + ' dari NJKB + Opsen Kab/Kota 66% otomatis.';
+      }
+    }
+
+    var pokokEl = el('pajak-preview-pokok');
+    var pokokNoteEl = el('pajak-preview-pokok-note');
+    var opsenPctEl = el('pajak-preview-opsen-pct');
+    var opsenEl = el('pajak-preview-opsen');
+    var opsenNoteEl = el('pajak-preview-opsen-note');
+    var totalEl = el('pajak-preview-total');
+    var totalNoteEl = el('pajak-preview-total-note');
+
+    if (tb.mode === 'manual_total') {
+      if (pokokEl) pokokEl.textContent = ui.formatIDR(tb.totalTax);
+      if (pokokNoteEl) pokokNoteEl.textContent = 'Menggunakan nominal total langsung dari STNK';
+      if (opsenPctEl) opsenPctEl.textContent = 'STNK';
+      if (opsenEl) opsenEl.textContent = 'Sudah termasuk';
+      if (opsenNoteEl) opsenNoteEl.textContent = 'Tidak dikalikan 66% ulang';
+      if (totalEl) totalEl.textContent = ui.formatIDR(tb.totalTax);
+      if (totalNoteEl) totalNoteEl.textContent = 'Nominal STNK langsung masuk ke total TCO';
+      return;
+    }
+
+    if (pokokEl) pokokEl.textContent = ui.formatIDR(tb.pkbPokok);
+    if (pokokNoteEl) {
+      pokokNoteEl.textContent = tb.mode === 'auto'
+        ? 'Tarif ' + tb.rateLabel + ' × NJKB ' + ui.formatIDR(tb.njkb)
+        : 'Nominal PKB pokok yang Anda masukkan';
+    }
+    if (opsenPctEl) opsenPctEl.textContent = tb.opsenRate > 0 ? '66%' : '0% DKI';
+    if (opsenEl) opsenEl.textContent = ui.formatIDR(tb.opsenAmount);
+    if (opsenNoteEl) {
+      opsenNoteEl.textContent = tb.opsenRate > 0
+        ? 'Otomatis 66% × PKB pokok (' + tb.provinceLabel + ')'
+        : 'DKI Jakarta bebas Opsen PKB (0%)';
+    }
+    if (totalEl) totalEl.textContent = ui.formatIDR(tb.totalTax);
+    if (totalNoteEl) totalNoteEl.textContent = 'Otomatis masuk ke total TCO (' + tb.provinceLabel + ')';
+  }
+
+  function setTaxMode(mode) {
+    state.taxMode = mode;
+    document.querySelectorAll('.tombol-mode-pajak').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-tax-mode') === mode);
+    });
+
+    var provCol = el('kolom-provinsi-pajak');
+    var njkbCol = el('kolom-njkb-pajak');
+    var manualCol = el('kolom-input-pajak-manual');
+    var totalBanner = el('pajak-total-stnk-banner');
+    var manualLabel = el('label-input-pajak-pkb');
+    var manualHint = el('hint-input-pajak-pkb');
+    var manualInput = el('input-pajak-pkb');
+
+    if (mode === 'auto') {
+      if (provCol) provCol.hidden = false;
+      if (njkbCol) njkbCol.hidden = false;
+      if (manualCol) manualCol.hidden = true;
+      if (totalBanner) totalBanner.hidden = true;
+      syncNjkbFromPrice();
+    } else if (mode === 'manual_pokok') {
+      if (provCol) provCol.hidden = false;
+      if (njkbCol) njkbCol.hidden = true;
+      if (manualCol) manualCol.hidden = false;
+      if (totalBanner) totalBanner.hidden = true;
+      if (manualLabel) manualLabel.textContent = 'PKB Pokok Tahunan sesuai STNK (Rp)';
+      if (manualInput) manualInput.placeholder = 'Contoh: 2100000';
+      if (manualHint) manualHint.textContent = 'Cukup isi PKB pokok; sistem otomatis menambahkan Opsen 66% (0% untuk DKI Jakarta).';
+    } else {
+      if (provCol) provCol.hidden = true;
+      if (njkbCol) njkbCol.hidden = true;
+      if (manualCol) manualCol.hidden = false;
+      if (totalBanner) totalBanner.hidden = false;
+      if (manualLabel) manualLabel.textContent = 'Total Pajak di STNK (PKB + Opsen) / Tahun (Rp)';
+      if (manualInput) manualInput.placeholder = 'Contoh: 3500000';
+      if (manualHint) manualHint.textContent = 'Masukkan angka akhir pajak kendaraan di STNK (paling akurat untuk mobil bekas).';
+    }
+
+    updateTaxBreakdownUI();
+  }
+
   function autoEstimateOwnershipCosts() {
     var price = parseFloat(el('input-harga-beli').value) || 0;
     var kmYear = parseFloat(el('input-jarak-tahunan').value) || 15000;
     if (price <= 0) return;
-
-    var njkb = Math.max(20000000, Math.round(price * 0.75));
-    var pkb = Math.round(njkb * 0.02 + 143000);
 
     var insRate = 0.0208;
     if (price <= 125000000) insRate = 0.0326;
@@ -306,13 +413,17 @@
     var insurance = Math.round(price * insRate);
     var service = Math.max(1, Math.round(kmYear / 10000)) * 1800000;
 
-    el('input-pajak-pkb').value = pkb;
     el('input-premi-asuransi').value = insurance;
     el('input-biaya-servis').value = service;
+
+    state.njkbTouched = false;
+    syncNjkbFromPrice();
+    setTaxMode('auto');
   }
 
   function readNumeric(id) {
-    return parseFloat(el(id).value) || 0;
+    var node = el(id);
+    return node ? (parseFloat(node.value) || 0) : 0;
   }
 
   function computeTCOReport() {
@@ -323,7 +434,8 @@
     var kmYear = readNumeric('input-jarak-tahunan');
     var serviceYear = readNumeric('input-biaya-servis');
     var insuranceYear = readNumeric('input-premi-asuransi');
-    var taxYear = readNumeric('input-pajak-pkb');
+    var taxBreakdown = computeTaxBreakdown();
+    var taxYear = taxBreakdown.totalTax;
     var isCredit = el('input-metode-bayar').value === 'kredit';
     var dpPct = Math.min(100, Math.max(0, readNumeric('input-uang-muka')));
     var ratePct = Math.max(0, readNumeric('input-bunga-kredit'));
@@ -361,6 +473,7 @@
       kmYear: kmYear,
       isCredit: isCredit,
       dpPct: dpPct,
+      taxBreakdown: taxBreakdown,
       rows: rows,
       totals: totals,
       residualValue: price * (1 - CUMULATIVE_DEPRECIATION[N])
@@ -384,12 +497,18 @@
     el('laporan-subjudul').innerHTML =
       'Proyeksi Total Cost of Ownership ' + N + ' Tahun untuk <strong>' + ui.escapeHtml(state.vehicleName) + '</strong>';
 
+    var taxMetaLabel = model.taxBreakdown.mode === 'manual_total'
+      ? 'Pajak STNK: ' + ui.formatIDR(model.taxBreakdown.totalTax) + '/thn'
+      : 'Pajak (' + ui.escapeHtml(model.taxBreakdown.provinceLabel) + (model.taxBreakdown.opsenRate > 0 ? ' + Opsen 66%' : ' · Bebas Opsen') + '): ' + ui.formatIDR(model.taxBreakdown.totalTax) + '/thn';
+
     el('laporan-ringkasan-param').innerHTML =
       '<span>Harga: ' + ui.formatIDR(model.price) + '</span>' +
       '<span aria-hidden="true">·</span>' +
       '<span>Skema: ' + (model.isCredit ? 'Kredit ' + (N * 12) + ' Bulan (DP ' + model.dpPct + '%)' : 'Tunai Keras') + '</span>' +
       '<span aria-hidden="true">·</span>' +
-      '<span>Jarak Tempuh: ' + model.kmYear.toLocaleString('id-ID') + ' km/tahun</span>';
+      '<span>Jarak Tempuh: ' + model.kmYear.toLocaleString('id-ID') + ' km/tahun</span>' +
+      '<span aria-hidden="true">·</span>' +
+      '<span>' + taxMetaLabel + '</span>';
 
     el('kpi-periode').textContent = N + ' Tahun';
     el('kpi-total-tco').textContent = ui.formatIDR(T.total);
@@ -479,7 +598,7 @@
 
     // Projection Table
     var fmtNum = function (val) { return Math.round(val).toLocaleString('id-ID'); };
-    var headers = ['Periode', 'Odometer', 'Bunga', 'Pajak (PKB)', 'Asuransi', 'BBM / Energi', 'Servis', 'Depresiasi', 'Total Beban', 'Nilai Sisa Aset'];
+    var headers = ['Periode', 'Odometer', 'Bunga', 'Pajak (PKB + Opsen)', 'Asuransi', 'BBM / Energi', 'Servis', 'Depresiasi', 'Total Beban', 'Nilai Sisa Aset'];
     var tableHtml =
       '<thead><tr>' + headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead>' +
       '<tbody>' +
@@ -592,7 +711,7 @@
     if (!state.lastModel) return;
     var m = state.lastModel;
     var quote = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
-    var headers = ['Periode', 'Odometer (km)', 'Bunga', 'Pajak', 'Asuransi', 'BBM', 'Servis', 'Depresiasi', 'Total Beban', 'Nilai Sisa Aset'];
+    var headers = ['Periode', 'Odometer (km)', 'Bunga', 'Pajak (PKB + Opsen)', 'Asuransi', 'BBM', 'Servis', 'Depresiasi', 'Total Beban', 'Nilai Sisa Aset'];
     var lines = [headers.map(quote).join(',')];
 
     m.rows.forEach(function (r) {
@@ -672,6 +791,29 @@
     if (el('input-metode-bayar')) {
       el('input-metode-bayar').addEventListener('change', toggleCreditFields);
     }
+    if (el('input-harga-beli')) {
+      el('input-harga-beli').addEventListener('input', function () {
+        syncNjkbFromPrice();
+        updateTaxBreakdownUI();
+      });
+    }
+    if (el('input-provinsi-pajak')) {
+      el('input-provinsi-pajak').addEventListener('change', updateTaxBreakdownUI);
+    }
+    if (el('input-njkb-pajak')) {
+      el('input-njkb-pajak').addEventListener('input', function () {
+        state.njkbTouched = el('input-njkb-pajak').value.trim() !== '';
+        updateTaxBreakdownUI();
+      });
+    }
+    if (el('input-pajak-pkb')) {
+      el('input-pajak-pkb').addEventListener('input', updateTaxBreakdownUI);
+    }
+    document.querySelectorAll('.tombol-mode-pajak').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setTaxMode(btn.getAttribute('data-tax-mode') || 'auto');
+      });
+    });
     if (el('btn-estimasi-otomatis')) {
       el('btn-estimasi-otomatis').addEventListener('click', autoEstimateOwnershipCosts);
     }
@@ -691,6 +833,7 @@
     }
 
     toggleCreditFields();
+    setTaxMode('auto');
     renderVehicleCatalog();
     loadVehicles();
   });

@@ -13,6 +13,8 @@ const htmlPages = [
   'berita-otomotif.html',
   'detail-berita.html',
   'admin.html',
+  'login.html',
+  'daftar.html',
 ];
 
 const inputEntries: Record<string, string> = {};

@@ -1,134 +1,18 @@
 /* ==========================================================================
    Ravenmille – Direktori Bengkel Spesialis & Sewa Inspektor
-   Menggabungkan data live Supabase (inspectors, workshops) dengan data kurasi.
+   Menampilkan data live langsung dari Supabase (inspectors, workshops).
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var BUILTIN_INSPECTORS = [
-    {
-      id: 'insp-1',
-      name: 'Hendro Wibowo, S.T.',
-      title: 'Senior Master Vehicle Inspector',
-      city: 'Semarang',
-      province: 'Jawa Tengah',
-      phone: '6281234567801',
-      rating: 4.95,
-      inspections: 840,
-      specialties: ['Struktur Sasis & Bekas Banjir', 'Kelistrikan ECU Modern', 'Diagnosa Transmisi AT/CVT'],
-      tools: 'Digital Paint Depth Gauge, Launch X431 OBD Scanner, Borescope Kamera Mesin',
-      price1: 'Rp 350.000',
-      price2: 'Rp 550.000',
-      availability: 'Setiap Hari (Semarang & Jateng)'
-    },
-    {
-      id: 'insp-2',
-      name: 'Rian Hidayat',
-      title: 'Independent Diagnostic & CVT Specialist',
-      city: 'Jakarta',
-      province: 'DKI Jakarta',
-      phone: '6281234567802',
-      rating: 4.9,
-      inspections: 620,
-      specialties: ['Transmisi CVT Honda & Nissan', 'Kelistrikan Komputer ECU', 'Inspeksi LCGC & Compact MPV'],
-      tools: 'Launch X431 Pro Scanner, Digital Paint Meter, Compression Tester',
-      price1: 'Rp 350.000',
-      price2: 'Rp 550.000',
-      availability: 'Setiap Hari (Jabodetabek)'
-    },
-    {
-      id: 'insp-3',
-      name: 'Agus Pratama, A.Md.T.',
-      title: 'Body Structure & Undercarriage Inspector',
-      city: 'Surabaya',
-      province: 'Jawa Timur',
-      phone: '6281234567803',
-      rating: 4.88,
-      inspections: 390,
-      specialties: ['Kaki-kaki & Rack Steer', 'Diesel Ladder Frame', 'Chassis Alignment'],
-      tools: 'Paint Depth Gauge, OBD2 Live Data Monitor, Thermal Camera',
-      price1: 'Rp 300.000',
-      price2: 'Rp 475.000',
-      availability: 'Senin–Sabtu (Surabaya & Sidoarjo)'
-    },
-    {
-      id: 'insp-4',
-      name: 'Doni Saputra',
-      title: 'Inspector & Automotive Appraiser',
-      city: 'Bandung',
-      province: 'Jawa Barat',
-      phone: '6281234567804',
-      rating: 4.92,
-      inspections: 510,
-      specialties: ['Cek Unit Pasca Tabrakan', 'Mesin Turbo & Hybrid', 'Deteksi Odometer Rollback'],
-      tools: 'Thickness Meter Coating, Foxwell NT680 OBD Scanner, Battery Tester',
-      price1: 'Rp 325.000',
-      price2: 'Rp 500.000',
-      availability: 'Setiap Hari (Bandung Raya)'
-    },
-    {
-      id: 'insp-5',
-      name: 'Bambang Triyono',
-      title: 'Independent Technical Assessor',
-      city: 'Yogyakarta',
-      province: 'DI Yogyakarta',
-      phone: '6281234567805',
-      rating: 4.94,
-      inspections: 430,
-      specialties: ['Mobil Keluarga MPV & SUV', 'Transmisi Manual & AT', 'Inspeksi Karat Kolong'],
-      tools: 'Micro-inspection Camera, Sound Level Meter, Paint Thickness Tester',
-      price1: 'Rp 300.000',
-      price2: 'Rp 450.000',
-      availability: 'Setiap Hari (DIY & Sekitar)'
-    }
-  ];
-
-  var BUILTIN_WORKSHOPS = [
-    {
-      id: 'ws-1',
-      name: 'Bengkel Spesialis Dokter Mobil Semarang',
-      category: 'Spesialis Tune Up, AC & Kaki-kaki',
-      city: 'Semarang',
-      address: 'Jl. Pamularsih Raya No. 45, Semarang Barat, Jawa Tengah',
-      hours: '08:00 – 17:00 (Setiap Hari)',
-      phone: '6281234567811',
-      maps: 'https://maps.google.com/?q=Semarang',
-      warranty: 'Garansi Servis 30 Hari / 1.000 km',
-      services: ['Tune Up Injeksi', 'Overhaul Kaki-kaki', 'Kuras Oli Mesin & Transmisi', 'Scan Komputer OBD2']
-    },
-    {
-      id: 'ws-2',
-      name: 'Karya Prima Matic Transmisi Jakarta',
-      category: 'Spesialis Transmisi Otomatis (AT / CVT / DCT)',
-      city: 'Jakarta',
-      address: 'Jl. Fatmawati Raya No. 88, Cilandak, Jakarta Selatan',
-      hours: 'Senin–Sabtu: 08:30 – 17:00',
-      phone: '6281234567812',
-      maps: 'https://maps.google.com/?q=Jakarta',
-      warranty: 'Garansi Overhaul Transmisi 6 Bulan',
-      services: ['Flushing Matik Otomatis', 'Overhaul CVT & Valve Body', 'Kalibrasi TCM']
-    },
-    {
-      id: 'ws-3',
-      name: 'Sentral Kaki-kaki & Rack Steer Bandung',
-      category: 'Spesialis Suspensi & Kemudi',
-      city: 'Bandung',
-      address: 'Jl. Soekarno Hatta No. 312, Bandung, Jawa Barat',
-      hours: 'Senin–Sabtu: 08:00 – 17:00',
-      phone: '6281234567813',
-      maps: 'https://maps.google.com/?q=Bandung',
-      warranty: 'Garansi Perbaikan Rack Steer 3 Bulan',
-      services: ['Rekondisi Rack Steer EPS', 'Spooring & Balancing', 'Penggantian Bushing & Ball Joint']
-    }
-  ];
-
   var state = {
     activeTab: 'inspectors',
     selectedCity: 'Semua Kota',
     searchQuery: '',
-    inspectors: BUILTIN_INSPECTORS.slice(),
-    workshops: BUILTIN_WORKSHOPS.slice()
+    isLoading: true,
+    inspectors: [],
+    workshops: []
   };
 
   function el(id) {
@@ -136,7 +20,7 @@
   }
 
   function getCityList() {
-    var base = ['Semua Kota', 'Jakarta', 'Surabaya', 'Bandung', 'Semarang', 'Yogyakarta', 'Tangerang', 'Bekasi', 'Bali'];
+    var base = ['Semua Kota'];
     var list = state.activeTab === 'inspectors' ? state.inspectors : state.workshops;
     list.forEach(function (item) {
       if (item.city && base.indexOf(item.city) === -1) {
@@ -151,6 +35,9 @@
     if (!container) return;
     var ui = window.RavenmilleUI;
     var cities = getCityList();
+    if (cities.indexOf(state.selectedCity) === -1) {
+      state.selectedCity = 'Semua Kota';
+    }
 
     container.innerHTML = cities.map(function (city) {
       var active = state.selectedCity === city;
@@ -167,6 +54,12 @@
     var container = el('direktori-cards-container');
     if (!container) return;
     var ui = window.RavenmilleUI;
+
+    if (state.isLoading) {
+      container.innerHTML = '<div class="status-banner is-info" style="grid-column: 1 / -1;">Memuat data direktori dari database...</div>';
+      return;
+    }
+
     var query = state.searchQuery.trim().toLowerCase();
 
     if (state.activeTab === 'inspectors') {
@@ -180,7 +73,10 @@
       });
 
       if (!filteredInsp.length) {
-        container.innerHTML = '<div class="kartu-utama" style="grid-column: 1 / -1; text-align: center;">Tidak ada inspektor yang cocok dengan filter pencarian.</div>';
+        var emptyInspMsg = state.inspectors.length === 0
+          ? 'Belum ada data inspektor terdaftar di database.'
+          : 'Tidak ada inspektor yang cocok dengan filter pencarian.';
+        container.innerHTML = '<div class="kartu-utama" style="grid-column: 1 / -1; text-align: center; color: #475569; font-weight: 600;">' + emptyInspMsg + '</div>';
         return;
       }
 
@@ -239,7 +135,10 @@
       });
 
       if (!filteredWs.length) {
-        container.innerHTML = '<div class="kartu-utama" style="grid-column: 1 / -1; text-align: center;">Tidak ada bengkel yang cocok dengan filter pencarian.</div>';
+        var emptyWsMsg = state.workshops.length === 0
+          ? 'Belum ada data bengkel terdaftar di database.'
+          : 'Tidak ada bengkel yang cocok dengan filter pencarian.';
+        container.innerHTML = '<div class="kartu-utama" style="grid-column: 1 / -1; text-align: center; color: #475569; font-weight: 600;">' + emptyWsMsg + '</div>';
         return;
       }
 
@@ -288,60 +187,60 @@
   }
 
   async function loadFromSupabase() {
-    if (!window.RAVENMILLE_SUPABASE) return;
-    try {
-      var inspRes = await window.RAVENMILLE_SUPABASE.from('inspectors').select('*').order('created_at', { ascending: false });
-      if (!inspRes.error && inspRes.data && inspRes.data.length > 0) {
-        var existingInspNames = state.inspectors.map(function (x) { return x.name.toLowerCase(); });
-        var freshInsp = inspRes.data.filter(function (row) {
-          return existingInspNames.indexOf((row.name || '').toLowerCase()) === -1;
-        }).map(function (row) {
-          return {
-            id: row.id,
-            name: row.name,
-            title: row.title || 'Inspektor Independen Terdaftar',
-            city: row.city || 'Indonesia',
-            province: row.province || '',
-            phone: row.phone || '',
-            rating: row.rating || null,
-            inspections: row.inspections || 0,
-            specialties: Array.isArray(row.specialties) ? row.specialties : [],
-            tools: row.tools || '',
-            price1: row.price1 || 'Konsultasi via WA',
-            price2: row.price2 || '',
-            availability: row.availability || 'Hubungi via WhatsApp',
-            imageUrl: row.image_url || row.avatar_url || row.photo_url || ''
-          };
-        });
-        state.inspectors = freshInsp.concat(state.inspectors);
-      }
+    var inspList = [];
+    var wsList = [];
 
-      var wsRes = await window.RAVENMILLE_SUPABASE.from('workshops').select('*').order('created_at', { ascending: false });
-      if (!wsRes.error && wsRes.data && wsRes.data.length > 0) {
-        var existingWsNames = state.workshops.map(function (x) { return x.name.toLowerCase(); });
-        var freshWs = wsRes.data.filter(function (row) {
-          return existingWsNames.indexOf((row.name || '').toLowerCase()) === -1;
-        }).map(function (row) {
-          return {
-            id: row.id,
-            name: row.name,
-            category: row.category || 'Bengkel Spesialis Rekanan',
-            city: row.city || 'Indonesia',
-            address: row.address || row.city || '',
-            hours: row.hours || 'Hubungi admin bengkel',
-            phone: row.phone || '',
-            maps: row.maps || '',
-            warranty: row.warranty || '',
-            services: Array.isArray(row.services) ? row.services : [],
-            imageUrl: row.image_url || row.avatar_url || row.photo_url || ''
-          };
-        });
-        state.workshops = freshWs.concat(state.workshops);
+    if (window.RAVENMILLE_SUPABASE) {
+      try {
+        var inspRes = await window.RAVENMILLE_SUPABASE.from('inspectors').select('*').order('created_at', { ascending: false });
+        if (!inspRes.error && Array.isArray(inspRes.data)) {
+          inspList = inspRes.data.map(function (row) {
+            return {
+              id: row.id,
+              name: row.name,
+              title: row.title || 'Inspektor Independen Terdaftar',
+              city: row.city || 'Indonesia',
+              province: row.province || '',
+              phone: row.phone || '',
+              rating: row.rating || null,
+              inspections: row.inspections || 0,
+              specialties: Array.isArray(row.specialties) ? row.specialties : [],
+              tools: row.tools || '',
+              price1: row.price1 || 'Konsultasi via WA',
+              price2: row.price2 || '',
+              availability: row.availability || 'Hubungi via WhatsApp',
+              imageUrl: row.image_url || row.avatar_url || row.photo_url || ''
+            };
+          });
+        }
+
+        var wsRes = await window.RAVENMILLE_SUPABASE.from('workshops').select('*').order('created_at', { ascending: false });
+        if (!wsRes.error && Array.isArray(wsRes.data)) {
+          wsList = wsRes.data.map(function (row) {
+            return {
+              id: row.id,
+              name: row.name,
+              category: row.category || 'Bengkel Spesialis Rekanan',
+              city: row.city || 'Indonesia',
+              address: row.address || row.city || '',
+              hours: row.hours || 'Hubungi admin bengkel',
+              phone: row.phone || '',
+              maps: row.maps || '',
+              warranty: row.warranty || '',
+              services: Array.isArray(row.services) ? row.services : [],
+              imageUrl: row.image_url || row.avatar_url || row.photo_url || ''
+            };
+          });
+        }
+      } catch (e) {
+        inspList = [];
+        wsList = [];
       }
-    } catch (e) {
-      // Retain curated fallback if Supabase fails
     }
 
+    state.inspectors = inspList;
+    state.workshops = wsList;
+    state.isLoading = false;
     updateTabLabels();
     renderCityFilters();
     renderCards();

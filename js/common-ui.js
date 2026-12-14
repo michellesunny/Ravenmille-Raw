@@ -1032,6 +1032,465 @@
     }
   }
 
+  /* ==========================================================================
+     Navigasi & Sesi Akun Supabase (Menuju login.html / daftar.html)
+     ========================================================================== */
+  function initAuthUI() {
+    var sb = window.RAVENMILLE_SUPABASE || null;
+    var currentUser = null;
+    var dropdownOpen = false;
+    var lastFocusedBeforeModal = null;
+
+    function getCurrentReturnTarget() {
+      var file = (window.location.pathname || '').split('/').pop() || 'index.html';
+      if (/^(?:login|daftar)\.html$/i.test(file)) return '';
+      return file + (window.location.search || '');
+    }
+
+    function buildAuthHref(page) {
+      var target = getCurrentReturnTarget();
+      if (!target || target === 'index.html') return page;
+      return page + '?redirect=' + encodeURIComponent(target);
+    }
+
+    function getUserDisplayName(user) {
+      if (!user) return 'Pengguna';
+      var meta = user.user_metadata || {};
+      var raw = meta.full_name || meta.name || '';
+      if (String(raw).trim()) return String(raw).trim();
+      var email = String(user.email || '').trim();
+      return email ? email.split('@')[0] : 'Pengguna';
+    }
+
+    function getUserInitials(user) {
+      var name = getUserDisplayName(user);
+      if (window.RavenmilleUI && typeof window.RavenmilleUI.getInitials === 'function') {
+        return window.RavenmilleUI.getInitials(name);
+      }
+      return name.slice(0, 2).toUpperCase() || 'RM';
+    }
+
+    // 1. Wadah tombol Akun di header utama atau header Admin
+    var headerActions = document.querySelector('.site-header .header-actions');
+    var adminHeaderInner = !headerActions ? document.querySelector('.admin-standalone-header-inner') : null;
+    var navWrap = null;
+
+    if (headerActions) {
+      navWrap = document.createElement('div');
+      navWrap.className = 'auth-nav-wrap';
+      var mobileToggle = document.getElementById('mobile-menu-toggle');
+      if (mobileToggle) {
+        headerActions.insertBefore(navWrap, mobileToggle);
+      } else {
+        headerActions.appendChild(navWrap);
+      }
+    } else if (adminHeaderInner) {
+      var adminRightGroup = document.createElement('div');
+      adminRightGroup.style.display = 'flex';
+      adminRightGroup.style.flexWrap = 'wrap';
+      adminRightGroup.style.alignItems = 'center';
+      adminRightGroup.style.gap = '10px';
+
+      navWrap = document.createElement('div');
+      navWrap.className = 'auth-nav-wrap is-on-dark';
+
+      var backLink = adminHeaderInner.querySelector('a.btn');
+      adminRightGroup.appendChild(navWrap);
+      if (backLink) {
+        adminRightGroup.appendChild(backLink);
+      }
+      adminHeaderInner.appendChild(adminRightGroup);
+    }
+
+    // 2. Wadah Akun di mobile drawer
+    var mobileDrawerLinks = document.querySelector('#mobile-nav-drawer .mobile-drawer-links');
+    var mobileAuthSection = null;
+    if (mobileDrawerLinks) {
+      mobileAuthSection = document.createElement('div');
+      mobileAuthSection.className = 'mobile-auth-section';
+      mobileDrawerLinks.appendChild(mobileAuthSection);
+    }
+
+    // 3. Modal ringkas khusus edit profil pengguna yang SUDAH masuk
+    var profileBackdrop = document.createElement('div');
+    profileBackdrop.id = 'rm-profile-modal-backdrop';
+    profileBackdrop.className = 'rm-modal-backdrop';
+    profileBackdrop.hidden = true;
+    profileBackdrop.setAttribute('role', 'dialog');
+    profileBackdrop.setAttribute('aria-modal', 'true');
+    profileBackdrop.setAttribute('aria-labelledby', 'rm-profile-modal-title');
+
+    profileBackdrop.innerHTML =
+      '<div class="rm-modal-card">' +
+        '<button type="button" class="rm-modal-close" id="rm-profile-close" aria-label="Tutup profil">&times;</button>' +
+        '<div class="rm-modal-header">' +
+          '<span class="meta-kicker">Profil Terverifikasi</span>' +
+          '<h2 class="rm-modal-title" id="rm-profile-modal-title">Profil Akun Saya</h2>' +
+          '<p class="rm-modal-subtitle">Kelola informasi tampilan akun Ravenmille Anda.</p>' +
+        '</div>' +
+        '<div id="rm-profile-feedback" class="status-banner" style="margin-top: 14px;" hidden></div>' +
+        '<form id="rm-form-profile" class="rm-auth-form" novalidate>' +
+          '<div class="rm-profile-summary" style="margin-top: 0;">' +
+            '<div class="auth-avatar-chip" id="rm-profile-avatar">RM</div>' +
+            '<div style="min-width: 0;">' +
+              '<strong id="rm-profile-name-preview" style="display:block; font-size:0.95rem; font-weight:800; color:var(--color-navy);">Pengguna</strong>' +
+              '<span id="rm-profile-email-preview" style="display:block; font-size:0.78rem; color:var(--color-ink-muted); word-break:break-all;"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label for="rm-profile-name-input" class="form-label">Nama Lengkap</label>' +
+            '<input type="text" id="rm-profile-name-input" class="form-input" placeholder="Nama lengkap Anda" maxlength="100" required>' +
+          '</div>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+            '<button type="submit" class="btn btn-primary" style="flex:1;" id="rm-profile-save">Simpan Profil</button>' +
+            '<button type="button" class="btn btn-secondary" id="rm-profile-signout" style="color:#b91c1c; border-color:rgba(185,28,28,0.25);">Keluar</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>';
+
+    document.body.appendChild(profileBackdrop);
+
+    var profileFeedback = document.getElementById('rm-profile-feedback');
+    var formProfile = document.getElementById('rm-form-profile');
+
+    function setProfileFeedback(type, message) {
+      if (!profileFeedback) return;
+      if (!message) {
+        profileFeedback.hidden = true;
+        profileFeedback.textContent = '';
+        return;
+      }
+      profileFeedback.className = 'status-banner ' + (type ? 'is-' + type : 'is-info');
+      profileFeedback.textContent = message;
+      profileFeedback.hidden = false;
+    }
+
+    function openProfileModal() {
+      if (!currentUser) {
+        window.location.href = buildAuthHref('login.html');
+        return;
+      }
+      lastFocusedBeforeModal = document.activeElement;
+      dropdownOpen = false;
+      renderDropdownState();
+      setProfileFeedback('', '');
+
+      var dispName = getUserDisplayName(currentUser);
+      var avatarEl = document.getElementById('rm-profile-avatar');
+      var namePrev = document.getElementById('rm-profile-name-preview');
+      var emailPrev = document.getElementById('rm-profile-email-preview');
+      var nameInput = document.getElementById('rm-profile-name-input');
+      if (avatarEl) avatarEl.textContent = getUserInitials(currentUser);
+      if (namePrev) namePrev.textContent = dispName;
+      if (emailPrev) emailPrev.textContent = currentUser.email || '';
+      if (nameInput) nameInput.value = (currentUser.user_metadata && currentUser.user_metadata.full_name) || dispName;
+
+      profileBackdrop.hidden = false;
+
+      var mobileDrawer = document.getElementById('mobile-nav-drawer');
+      var menuButton = document.getElementById('mobile-menu-toggle');
+      if (mobileDrawer && mobileDrawer.classList.contains('is-open')) {
+        mobileDrawer.classList.remove('is-open');
+        if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+      }
+
+      window.setTimeout(function () {
+        if (nameInput) nameInput.focus();
+      }, 30);
+    }
+
+    function closeProfileModal() {
+      profileBackdrop.hidden = true;
+      setProfileFeedback('', '');
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+        lastFocusedBeforeModal.focus();
+      }
+    }
+
+    var profileCloseBtn = document.getElementById('rm-profile-close');
+    if (profileCloseBtn) profileCloseBtn.addEventListener('click', closeProfileModal);
+
+    profileBackdrop.addEventListener('click', function (e) {
+      if (e.target === profileBackdrop) closeProfileModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!profileBackdrop.hidden) {
+          closeProfileModal();
+        } else if (dropdownOpen) {
+          dropdownOpen = false;
+          renderDropdownState();
+        }
+      }
+    });
+
+    var activeDropdownEl = null;
+    function renderDropdownState() {
+      if (!activeDropdownEl) return;
+      activeDropdownEl.hidden = !dropdownOpen;
+      var userBtn = navWrap ? navWrap.querySelector('.auth-user-btn') : null;
+      if (userBtn) userBtn.setAttribute('aria-expanded', String(dropdownOpen));
+    }
+
+    document.addEventListener('click', function (e) {
+      if (dropdownOpen && navWrap && !navWrap.contains(e.target)) {
+        dropdownOpen = false;
+        renderDropdownState();
+      }
+    });
+
+    async function handleSignOut() {
+      if (!sb) return;
+      dropdownOpen = false;
+      renderDropdownState();
+      try {
+        await sb.auth.signOut();
+      } catch (err) {
+        // State listener will clean up
+      }
+      if (!profileBackdrop.hidden) {
+        closeProfileModal();
+      }
+    }
+
+    function renderAuthControls() {
+      if (navWrap) {
+        navWrap.textContent = '';
+        activeDropdownEl = null;
+
+        if (!currentUser) {
+          var linkIn = document.createElement('a');
+          linkIn.href = buildAuthHref('login.html');
+          linkIn.className = 'auth-nav-btn is-ghost';
+          linkIn.textContent = 'Masuk';
+
+          var linkUp = document.createElement('a');
+          linkUp.href = buildAuthHref('daftar.html');
+          linkUp.className = 'auth-nav-btn is-outline';
+          linkUp.textContent = 'Daftar';
+
+          navWrap.appendChild(linkIn);
+          navWrap.appendChild(linkUp);
+        } else {
+          var dispName = getUserDisplayName(currentUser);
+          var initials = getUserInitials(currentUser);
+
+          var userBtn = document.createElement('button');
+          userBtn.type = 'button';
+          userBtn.className = 'auth-user-btn';
+          userBtn.setAttribute('aria-haspopup', 'menu');
+          userBtn.setAttribute('aria-expanded', 'false');
+
+          var chip = document.createElement('span');
+          chip.className = 'auth-avatar-chip';
+          chip.textContent = initials;
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'auth-user-label';
+          nameSpan.textContent = dispName;
+
+          var caret = document.createElement('span');
+          caret.setAttribute('aria-hidden', 'true');
+          caret.style.fontSize = '0.68rem';
+          caret.style.opacity = '0.7';
+          caret.textContent = '▾';
+
+          userBtn.appendChild(chip);
+          userBtn.appendChild(nameSpan);
+          userBtn.appendChild(caret);
+
+          var dropdown = document.createElement('div');
+          dropdown.className = 'auth-dropdown';
+          dropdown.setAttribute('role', 'menu');
+          dropdown.hidden = true;
+
+          var ddHeader = document.createElement('div');
+          ddHeader.className = 'auth-dropdown-header';
+          var ddName = document.createElement('span');
+          ddName.className = 'auth-dropdown-name';
+          ddName.textContent = dispName;
+          var ddEmail = document.createElement('span');
+          ddEmail.className = 'auth-dropdown-email';
+          ddEmail.textContent = currentUser.email || '';
+          ddHeader.appendChild(ddName);
+          ddHeader.appendChild(ddEmail);
+
+          var ddProfileBtn = document.createElement('button');
+          ddProfileBtn.type = 'button';
+          ddProfileBtn.className = 'auth-dropdown-item';
+          ddProfileBtn.setAttribute('role', 'menuitem');
+          ddProfileBtn.textContent = 'Profil Akun Saya';
+          ddProfileBtn.addEventListener('click', openProfileModal);
+
+          var ddSignOutBtn = document.createElement('button');
+          ddSignOutBtn.type = 'button';
+          ddSignOutBtn.className = 'auth-dropdown-item is-danger';
+          ddSignOutBtn.setAttribute('role', 'menuitem');
+          ddSignOutBtn.textContent = 'Keluar (Sign Out)';
+          ddSignOutBtn.addEventListener('click', handleSignOut);
+
+          dropdown.appendChild(ddHeader);
+          dropdown.appendChild(ddProfileBtn);
+          dropdown.appendChild(ddSignOutBtn);
+
+          userBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdownOpen = !dropdownOpen;
+            renderDropdownState();
+          });
+
+          navWrap.appendChild(userBtn);
+          navWrap.appendChild(dropdown);
+          activeDropdownEl = dropdown;
+        }
+      }
+
+      if (mobileAuthSection) {
+        mobileAuthSection.textContent = '';
+        if (!currentUser) {
+          var actionsGrid = document.createElement('div');
+          actionsGrid.className = 'mobile-auth-actions';
+
+          var mobIn = document.createElement('a');
+          mobIn.href = buildAuthHref('login.html');
+          mobIn.className = 'btn btn-secondary btn-sm';
+          mobIn.textContent = 'Masuk';
+
+          var mobUp = document.createElement('a');
+          mobUp.href = buildAuthHref('daftar.html');
+          mobUp.className = 'btn btn-primary btn-sm';
+          mobUp.textContent = 'Daftar Akun';
+
+          actionsGrid.appendChild(mobIn);
+          actionsGrid.appendChild(mobUp);
+          mobileAuthSection.appendChild(actionsGrid);
+        } else {
+          var userBox = document.createElement('div');
+          userBox.className = 'mobile-auth-user-box';
+
+          var metaBox = document.createElement('div');
+          metaBox.className = 'mobile-auth-user-meta';
+          var mobName = document.createElement('strong');
+          mobName.textContent = getUserDisplayName(currentUser);
+          var mobEmail = document.createElement('span');
+          mobEmail.textContent = currentUser.email || '';
+          metaBox.appendChild(mobName);
+          metaBox.appendChild(mobEmail);
+
+          var mobProfileBtn = document.createElement('button');
+          mobProfileBtn.type = 'button';
+          mobProfileBtn.className = 'btn btn-secondary btn-sm';
+          mobProfileBtn.textContent = 'Profil';
+          mobProfileBtn.addEventListener('click', openProfileModal);
+
+          userBox.appendChild(metaBox);
+          userBox.appendChild(mobProfileBtn);
+
+          var mobSignOut = document.createElement('button');
+          mobSignOut.type = 'button';
+          mobSignOut.className = 'btn btn-secondary btn-sm';
+          mobSignOut.style.color = '#b91c1c';
+          mobSignOut.textContent = 'Keluar (Sign Out)';
+          mobSignOut.addEventListener('click', handleSignOut);
+
+          mobileAuthSection.appendChild(userBox);
+          mobileAuthSection.appendChild(mobSignOut);
+        }
+      }
+    }
+
+    if (formProfile) {
+      formProfile.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!sb || !currentUser) return;
+        var nameInput = document.getElementById('rm-profile-name-input');
+        var saveBtn = document.getElementById('rm-profile-save');
+        var newName = String((nameInput && nameInput.value) || '').trim();
+        if (newName.length < 2) {
+          setProfileFeedback('danger', 'Nama lengkap minimal 2 karakter.');
+          if (nameInput) nameInput.focus();
+          return;
+        }
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Menyimpan...';
+        }
+        try {
+          var res = await sb.auth.updateUser({ data: { full_name: newName } });
+          if (res.error) {
+            setProfileFeedback('danger', (res.error && res.error.message) || 'Gagal memperbarui profil.');
+          } else if (res.data && res.data.user) {
+            currentUser = res.data.user;
+            renderAuthControls();
+            var namePrev = document.getElementById('rm-profile-name-preview');
+            var avatarEl = document.getElementById('rm-profile-avatar');
+            if (namePrev) namePrev.textContent = getUserDisplayName(currentUser);
+            if (avatarEl) avatarEl.textContent = getUserInitials(currentUser);
+            window.dispatchEvent(new CustomEvent('ravenmille:authchange', { detail: { user: currentUser } }));
+            setProfileFeedback('success', 'Nama profil berhasil diperbarui.');
+          }
+        } catch (err) {
+          setProfileFeedback('danger', 'Gagal memperbarui profil. Silakan coba lagi.');
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Simpan Profil';
+          }
+        }
+      });
+
+      var profileSignOutBtn = document.getElementById('rm-profile-signout');
+      if (profileSignOutBtn) {
+        profileSignOutBtn.addEventListener('click', handleSignOut);
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-auth-open]');
+      if (!trigger) return;
+      e.preventDefault();
+      var mode = trigger.getAttribute('data-auth-open') || 'signin';
+      if (mode === 'signup') {
+        window.location.href = buildAuthHref('daftar.html');
+      } else if (mode === 'profile') {
+        openProfileModal();
+      } else {
+        window.location.href = buildAuthHref('login.html');
+      }
+    });
+
+    window.RavenmilleAuth = {
+      openSignIn: function () { window.location.href = buildAuthHref('login.html'); },
+      openSignUp: function () { window.location.href = buildAuthHref('daftar.html'); },
+      openProfile: openProfileModal,
+      signOut: handleSignOut,
+      getUser: function () {
+        return currentUser;
+      }
+    };
+
+    renderAuthControls();
+
+    if (sb && sb.auth) {
+      sb.auth.getSession().then(function (res) {
+        currentUser = (res && res.data && res.data.session && res.data.session.user) || null;
+        renderAuthControls();
+        window.dispatchEvent(new CustomEvent('ravenmille:authchange', { detail: { user: currentUser } }));
+      }).catch(function () {});
+
+      sb.auth.onAuthStateChange(function (event, session) {
+        currentUser = (session && session.user) || null;
+        renderAuthControls();
+        window.dispatchEvent(new CustomEvent('ravenmille:authchange', { detail: { user: currentUser } }));
+        if (event === 'PASSWORD_RECOVERY') {
+          window.location.href = 'login.html?mode=recovery';
+        }
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var menuButton = document.getElementById('mobile-menu-toggle');
     var mobileDrawer = document.getElementById('mobile-nav-drawer');
@@ -1044,6 +1503,7 @@
       });
     }
 
+    initAuthUI();
     initNumberInputPreviews();
     initInertiaScroll();
     initScrollProgressBar();
