@@ -347,14 +347,20 @@
         e.preventDefault();
         var nameInput = document.getElementById('auth-signup-name');
         var emailInput = document.getElementById('auth-signup-email');
+        var ageSelect = document.getElementById('auth-signup-age');
+        var carExpSelect = document.getElementById('auth-signup-car-exp');
         var pwInput = document.getElementById('auth-signup-password');
         var confirmInput = document.getElementById('auth-signup-confirm');
+        var consentCheckbox = document.getElementById('auth-signup-consent');
         var submitBtn = document.getElementById('auth-signup-submit');
 
         var fullName = String((nameInput && nameInput.value) || '').trim();
         var email = String((emailInput && emailInput.value) || '').trim();
+        var ageRange = String((ageSelect && ageSelect.value) || '').trim();
+        var carExperience = String((carExpSelect && carExpSelect.value) || '').trim();
         var password = String((pwInput && pwInput.value) || '');
         var confirmPassword = String((confirmInput && confirmInput.value) || '');
+        var marketingConsent = Boolean(consentCheckbox && consentCheckbox.checked);
 
         if (fullName.length < 2) {
           setFeedback('danger', 'Mohon isi nama lengkap minimal 2 karakter.');
@@ -388,7 +394,12 @@
             email: email,
             password: password,
             options: {
-              data: { full_name: fullName },
+              data: {
+                full_name: fullName,
+                age_range: ageRange || null,
+                car_ownership_experience: carExperience || null,
+                marketing_consent: marketingConsent
+              },
               emailRedirectTo: window.location.origin + '/login.html'
             }
           });
@@ -396,17 +407,35 @@
             setFeedback('danger', translateAuthError(res.error));
           } else if (res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) {
             setFeedback('warning', 'Email ini sudah terdaftar. Silakan masuk melalui halaman Masuk.');
-          } else if (res.data && res.data.session && res.data.user) {
-            if (pwInput) pwInput.value = '';
-            if (confirmInput) confirmInput.value = '';
-            setFeedback('success', 'Akun berhasil dibuat! Mengalihkan Anda...');
-            window.setTimeout(function () {
-              window.location.replace(safeRedirect);
-            }, 600);
           } else {
-            if (pwInput) pwInput.value = '';
-            if (confirmInput) confirmInput.value = '';
-            setFeedback('success', 'Pendaftaran berhasil! Silakan cek email Anda untuk tautan konfirmasi sebelum masuk.');
+            try {
+              localStorage.setItem(
+                'ravenmille_signup_profile',
+                JSON.stringify({
+                  email: email,
+                  fullName: fullName,
+                  ageRange: ageRange || '',
+                  carOwnershipExperience: carExperience || '',
+                  marketingConsent: marketingConsent,
+                  updatedAt: new Date().toISOString()
+                })
+              );
+            } catch (storageErr) {
+              // Ignore storage errors
+            }
+
+            if (res.data && res.data.session && res.data.user) {
+              if (pwInput) pwInput.value = '';
+              if (confirmInput) confirmInput.value = '';
+              setFeedback('success', 'Akun berhasil dibuat! Mengalihkan Anda...');
+              window.setTimeout(function () {
+                window.location.replace(safeRedirect);
+              }, 600);
+            } else {
+              if (pwInput) pwInput.value = '';
+              if (confirmInput) confirmInput.value = '';
+              setFeedback('success', 'Pendaftaran berhasil! Silakan cek email Anda untuk tautan konfirmasi sebelum masuk.');
+            }
           }
         } catch (err) {
           setFeedback('danger', translateAuthError(err));

@@ -103,11 +103,13 @@
         var emailInput = document.getElementById('konsultasi-email');
         var mobilInput = document.getElementById('konsultasi-mobil');
         var tujuanSelect = document.getElementById('konsultasi-tujuan');
+        var tipeSelect = document.getElementById('konsultasi-tipe');
+        var anggaranSelect = document.getElementById('konsultasi-anggaran');
         var persetujuan = document.getElementById('konsultasi-persetujuan');
         var feedbackBox = document.getElementById('konsultasi-feedback');
         var submitBtn = inquiryForm.querySelector('button[type="submit"]');
 
-        [namaInput, emailInput, mobilInput].forEach(function (el) {
+        [namaInput, emailInput, mobilInput, tipeSelect, anggaranSelect].forEach(function (el) {
           if (el) el.classList.remove('is-invalid');
         });
 
@@ -115,6 +117,8 @@
         var email = emailInput.value.trim();
         var mobil = mobilInput.value.trim();
         var tujuan = tujuanSelect.value;
+        var tipe = tipeSelect ? tipeSelect.value.trim() : '';
+        var anggaran = anggaranSelect ? anggaranSelect.value.trim() : '';
         var emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
         if (!nama) {
@@ -141,6 +145,26 @@
           feedbackBox.hidden = false;
           return;
         }
+        if (!tipe) {
+          if (tipeSelect) {
+            tipeSelect.classList.add('is-invalid');
+            tipeSelect.focus();
+          }
+          feedbackBox.className = 'status-banner is-danger';
+          feedbackBox.textContent = 'Mohon pilih tipe kendaraan terlebih dahulu.';
+          feedbackBox.hidden = false;
+          return;
+        }
+        if (!anggaran) {
+          if (anggaranSelect) {
+            anggaranSelect.classList.add('is-invalid');
+            anggaranSelect.focus();
+          }
+          feedbackBox.className = 'status-banner is-danger';
+          feedbackBox.textContent = 'Mohon pilih rentang anggaran terlebih dahulu.';
+          feedbackBox.hidden = false;
+          return;
+        }
         if (!persetujuan.checked) {
           persetujuan.focus();
           feedbackBox.className = 'status-banner is-warning';
@@ -151,6 +175,11 @@
 
         if (submitBtn) submitBtn.disabled = true;
 
+        var urlParams = new URLSearchParams(window.location.search);
+        var utmSource = (urlParams.get('utm_source') || '').trim();
+        var utmMedium = (urlParams.get('utm_medium') || '').trim();
+        var utmCampaign = (urlParams.get('utm_campaign') || '').trim();
+
         var recommendations = {
           'beli-bekas': { href: 'analisis-risiko.html', label: 'Buka Analisis Risiko Mobil Bekas' },
           'beli-baru': { href: 'kalkulator-tco.html', label: 'Buka Kalkulator TCO Kendaraan' },
@@ -159,13 +188,29 @@
         };
         var targetTool = recommendations[tujuan] || recommendations['beli-baru'];
 
+        var fullConsultationPayload = {
+          name: nama,
+          email: email,
+          vehicle_interest: mobil,
+          goal: tujuan,
+          vehicle_type: tipe,
+          budget_range: anggaran,
+          marketing_consent: Boolean(persetujuan.checked),
+          utm_source: utmSource || null,
+          utm_medium: utmMedium || null,
+          utm_campaign: utmCampaign || null
+        };
+
         if (typeof window.ravenmilleSafeInsert === 'function') {
-          await window.ravenmilleSafeInsert('consultations', {
-            name: nama,
-            email: email,
-            vehicle_interest: mobil,
-            goal: tujuan
-          });
+          var insertRes = await window.ravenmilleSafeInsert('consultations', fullConsultationPayload);
+          if (insertRes && !insertRes.ok && !insertRes.skipped) {
+            await window.ravenmilleSafeInsert('consultations', {
+              name: nama,
+              email: email,
+              vehicle_interest: mobil,
+              goal: tujuan
+            });
+          }
         }
 
         try {
@@ -175,6 +220,12 @@
             email: email,
             mobil: mobil,
             tujuan: tujuan,
+            tipeKendaraan: tipe,
+            rentangAnggaran: anggaran,
+            persetujuanEmail: Boolean(persetujuan.checked),
+            utm_source: utmSource || '',
+            utm_medium: utmMedium || '',
+            utm_campaign: utmCampaign || '',
             createdAt: new Date().toISOString()
           });
           localStorage.setItem('ravenmille_inquiries', JSON.stringify(existing));

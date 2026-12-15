@@ -15,6 +15,7 @@ const htmlPages = [
   'admin.html',
   'login.html',
   'daftar.html',
+  'langganan.html',
 ];
 
 const inputEntries: Record<string, string> = {};

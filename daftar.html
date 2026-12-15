@@ -63,6 +63,27 @@
             </div>
 
             <div class="form-group">
+              <label for="auth-signup-age" class="form-label">Usia</label>
+              <select id="auth-signup-age" class="form-select">
+                <option value="">Pilih...</option>
+                <option value="Di bawah 25">Di bawah 25</option>
+                <option value="25-34">25-34</option>
+                <option value="35-44">35-44</option>
+                <option value="45 ke atas">45 ke atas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="auth-signup-car-exp" class="form-label">Pengalaman memiliki mobil</label>
+              <select id="auth-signup-car-exp" class="form-select">
+                <option value="">Pilih...</option>
+                <option value="Belum pernah punya">Belum pernah punya</option>
+                <option value="Pernah punya">Pernah punya</option>
+                <option value="Sedang punya mobil">Sedang punya mobil</option>
+              </select>
+            </div>
+
+            <div class="form-group">
               <label for="auth-signup-password" class="form-label">Kata sandi (Minimal 6 karakter)</label>
               <div class="rm-password-wrap">
                 <input type="password" id="auth-signup-password" class="form-input" placeholder="Buat kata sandi" autocomplete="new-password" minlength="6" required>
@@ -87,6 +108,11 @@
                 </button>
               </div>
             </div>
+
+            <label class="auth-consent-row">
+              <input type="checkbox" id="auth-signup-consent">
+              <span>Saya setuju menerima email panduan dan pembaruan dari Ravenmille, dan dapat berhenti berlangganan kapan saja.</span>
+            </label>
 
             <button type="submit" id="auth-signup-submit" class="btn btn-primary btn-full auth-submit-btn">
               <span>Daftar</span>
@@ -139,8 +165,28 @@
     <!-- Kolom Kanan: Showcase Mobil & Grafik Komparasi -->
     <aside class="auth-split-right" aria-label="Visual kendaraan dan grafik analisis Ravenmille">
       <div class="auth-showcase-surface">
-        <div class="auth-showcase-media">
-          <img src="/src/assets/images/auth_car_showcase_1797256112968.jpg" alt="Ilustrasi SUV modern di studio otomotif Ravenmille" referrerpolicy="no-referrer">
+        <div class="auth-showcase-media is-automotive-gradient">
+          <div class="auth-automotive-backdrop" aria-hidden="true">
+            <svg class="auth-automotive-lines" viewBox="0 0 460 220" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="autoHorizon" x1="0" y1="0" x2="460" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fbbf24" stop-opacity="0"/>
+                  <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="autoBody" x1="60" y1="70" x2="400" y2="150" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.32"/>
+                  <stop offset="55%" stop-color="#f8fafc" stop-opacity="0.58"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.24"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 148 Q230 128 436 148" stroke="url(#autoHorizon)" stroke-width="1.5"/>
+              <path d="M68 122 C112 114 148 84 198 76 C246 68 302 72 342 94 C368 108 394 112 410 122" stroke="url(#autoBody)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M98 118 L138 112 L192 84 L286 84 L334 108 L382 114" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round"/>
+              <circle cx="144" cy="126" r="18" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+              <circle cx="332" cy="126" r="18" stroke="rgba(56,189,248,0.35)" stroke-width="1.5"/>
+            </svg>
+          </div>
           <div class="auth-showcase-media-scrim">
             <span class="auth-showcase-kicker">Audit Independen &amp; Inspeksi</span>
             <h2 class="auth-showcase-media-title">Bandingkan Efisiensi, Risiko, &amp; Biaya Kepemilikan</h2>
