@@ -145,8 +145,23 @@
       return '';
     },
 
-    sanitizeRichHtml: function (dirtyHtml) {
+    rewriteLegacyInternalUrl: function (safeHref) {
+      var val = String(safeHref || '').trim();
+      if (!val) return '';
+      var legacyMatch = val.match(/^https?:\/\/michellesunny\.github\.io\/Ravenmille-Raw\/(.*)$/i);
+      if (legacyMatch) {
+        var rel = (legacyMatch[1] || 'index.html').replace(/^\/+/, '');
+        if (/^kalkulator\.html(?:\?|#|$)/i.test(rel)) {
+          rel = rel.replace(/^kalkulator\.html/i, 'kalkulator-tco.html');
+        }
+        return rel || 'index.html';
+      }
+      return val;
+    },
+
+    sanitizeRichHtml: function (dirtyHtml, options) {
       var ui = window.RavenmilleUI;
+      var opts = options || {};
       var raw = String(dirtyHtml == null ? '' : dirtyHtml).trim();
       if (!raw) return '';
 
@@ -302,9 +317,12 @@
           if (!safeHref) {
             return cleanChildrenFrag;
           }
+          if (!opts.editable) {
+            safeHref = ui.rewriteLegacyInternalUrl(safeHref);
+          }
           var anchor = outDoc.createElement('a');
           anchor.setAttribute('href', safeHref);
-          if (/^https?:\/\//i.test(safeHref)) {
+          if (/^https?:\/\//i.test(safeHref) && !/^https?:\/\/(?:www\.)?ravenmille\.my\.id\b/i.test(safeHref)) {
             anchor.setAttribute('target', '_blank');
             anchor.setAttribute('rel', 'noopener noreferrer');
           }
@@ -338,7 +356,10 @@
 
         outEl.appendChild(cleanChildrenFrag);
 
-        // Drop completely empty inline tags
+        // Drop completely empty headings or empty inline tags
+        if (/^(h2|h3|h4)$/.test(mappedTag) && !outEl.textContent.replace(/\u00a0/g, ' ').trim()) {
+          return null;
+        }
         if (/^(strong|em|u|s)$/.test(mappedTag) && !outEl.textContent.trim() && !outEl.querySelector('img, br')) {
           return null;
         }
@@ -366,7 +387,7 @@
         var isBlock = node.nodeType === 1 && /^(P|H2|H3|H4|UL|OL|BLOCKQUOTE|FIGURE|HR|TABLE)$/.test(node.tagName);
         if (isBlock) {
           flushBuffer();
-          if (node.tagName === 'P' && !node.textContent.trim() && !node.querySelector('img, br')) {
+          if (node.tagName === 'P' && !node.textContent.replace(/\u00a0/g, ' ').trim() && !node.querySelector('img, br')) {
             return;
           }
           finalRoot.appendChild(node);
@@ -383,8 +404,9 @@
       return finalRoot.innerHTML;
     },
 
-    linkifySafeDom: function (containerEl) {
+    linkifySafeDom: function (containerEl, options) {
       var ui = window.RavenmilleUI;
+      var opts = options || {};
       if (!containerEl || !containerEl.ownerDocument) return;
       var doc = containerEl.ownerDocument;
       var walker = doc.createTreeWalker(containerEl, NodeFilter.SHOW_TEXT, null);
@@ -415,11 +437,14 @@
           }
           var safeUrl = ui.sanitizeUrl(urlText);
           if (safeUrl) {
+            var resolvedHref = opts.editable ? safeUrl : ui.rewriteLegacyInternalUrl(safeUrl);
             var a = doc.createElement('a');
-            a.setAttribute('href', safeUrl);
-            a.setAttribute('target', '_blank');
-            a.setAttribute('rel', 'noopener noreferrer');
-            a.textContent = urlText;
+            a.setAttribute('href', resolvedHref);
+            if (/^https?:\/\//i.test(resolvedHref) && !/^https?:\/\/(?:www\.)?ravenmille\.my\.id\b/i.test(resolvedHref)) {
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener noreferrer');
+            }
+            a.textContent = resolvedHref === 'kalkulator-tco.html' ? 'Kalkulator TCO Ravenmille' : urlText;
             frag.appendChild(a);
           } else {
             frag.appendChild(doc.createTextNode(urlText));
@@ -448,7 +473,7 @@
       var sanitizedHtml = '';
 
       if (hasHtmlTags) {
-        sanitizedHtml = ui.sanitizeRichHtml(raw);
+        sanitizedHtml = ui.sanitizeRichHtml(raw, opts);
       } else {
         sanitizedHtml = raw
           .split(/\n+/)
@@ -460,9 +485,81 @@
 
       var parser = new DOMParser();
       var doc = parser.parseFromString('<body>' + sanitizedHtml + '</body>', 'text/html');
-      ui.linkifySafeDom(doc.body);
+      ui.linkifySafeDom(doc.body, opts);
 
       if (!opts.editable) {
+        // 1. Remove leading heading if it duplicates the main H1 article title
+        var normTitle = String(opts.articleTitle || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        var firstEl = doc.body.firstElementChild;
+        if (normTitle && firstEl && /^H[2-4]$/.test(firstEl.tagName)) {
+          var firstText = (firstEl.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          if (firstText === normTitle) {
+            firstEl.remove();
+          }
+        }
+
+        // 2. Enforce clean heading hierarchy (H2 -> H3 -> H4, no skipped levels) & avoid consecutive duplicate headings
+        var prevHeadingLevel = 1; // H1 is rendered outside body
+        var prevHeadingText = '';
+        var currentHeadingContext = String(opts.articleTitle || '').trim();
+        var imgCounter = 0;
+
+        Array.prototype.slice.call(doc.body.children).forEach(function (child) {
+          if (/^H([2-4])$/.test(child.tagName)) {
+            var targetLevel = parseInt(child.tagName.slice(1), 10);
+            var hText = (child.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!hText) {
+              child.remove();
+              return;
+            }
+            if (hText.toLowerCase() === prevHeadingText.toLowerCase()) {
+              child.remove();
+              return;
+            }
+            if (targetLevel > prevHeadingLevel + 1) {
+              targetLevel = prevHeadingLevel + 1;
+            }
+            prevHeadingLevel = targetLevel;
+            prevHeadingText = hText;
+            currentHeadingContext = hText;
+
+            if ('H' + targetLevel !== child.tagName) {
+              var newH = doc.createElement('h' + targetLevel);
+              if (child.className) newH.className = child.className;
+              while (child.firstChild) newH.appendChild(child.firstChild);
+              child.parentNode.replaceChild(newH, child);
+            }
+          } else {
+            // Enrich generic or empty alt attributes inside section blocks
+            child.querySelectorAll('img').forEach(function (img) {
+              imgCounter += 1;
+              var curAlt = (img.getAttribute('alt') || '').trim();
+              if (!curAlt || /^(ilustrasi artikel|image|gambar|foto)$/i.test(curAlt)) {
+                var baseDesc = currentHeadingContext
+                  ? 'Ilustrasi ' + currentHeadingContext
+                  : 'Ilustrasi artikel otomotif Ravenmille';
+                if (opts.articleTitle && currentHeadingContext && currentHeadingContext !== opts.articleTitle) {
+                  baseDesc += ' – ' + opts.articleTitle;
+                }
+                if (imgCounter > 1 && baseDesc.length < 110) {
+                  baseDesc += ' (Gambar ' + imgCounter + ')';
+                }
+                img.setAttribute('alt', baseDesc.slice(0, 150));
+              }
+            });
+          }
+        });
+
+        // Also update any legacy anchor text showing old GitHub URL directly
+        doc.body.querySelectorAll('a[href]').forEach(function (a) {
+          var href = a.getAttribute('href') || '';
+          if (/^kalkulator-tco\.html/i.test(href) && /michellesunny\.github\.io/i.test(a.textContent || '')) {
+            a.textContent = 'Coba Kalkulator TCO Ravenmille';
+          } else if (/^detail-berita\.html/i.test(href) && /michellesunny\.github\.io/i.test(a.textContent || '')) {
+            a.textContent = 'Baca Artikel Terkait di Ravenmille';
+          }
+        });
+
         doc.body.querySelectorAll('table').forEach(function (tbl) {
           if (tbl.parentElement && tbl.parentElement.classList.contains('rm-table-wrap')) return;
           var wrap = doc.createElement('div');
