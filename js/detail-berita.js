@@ -23,32 +23,41 @@
     return cut.replace(/[,:;.\-–—]+$/, '').trim();
   }
 
+  function countWords(text) {
+    return cleanWhitespace(text)
+      .replace(/[|–—\-:/,.;!?()[\]"]+/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
+  }
+
   function buildSeoTitle(rawTitle, category) {
-    var title = cleanWhitespace(rawTitle) || 'Artikel Otomotif Indonesia';
-    var catLabel = cleanWhitespace(category);
-    var branded = title + ' | Ravenmille';
+    var title = cleanWhitespace(rawTitle) || 'Panduan Analisis Otomotif Indonesia';
+    var cat = cleanWhitespace(category).toUpperCase();
+    var suffix = ' | Ravenmille';
+    var branded = title + suffix;
 
-    if (branded.length >= 48 && branded.length <= 60) {
+    if (countWords(branded) > 6 && branded.length <= 66) {
       return branded;
     }
 
-    if (branded.length < 48) {
-      var enriched = catLabel && title.toLowerCase().indexOf('panduan') === -1
-        ? title + ' – Panduan Otomotif | Ravenmille'
-        : title + ' | Ravenmille Indonesia';
-      if (enriched.length <= 60) return enriched;
-      var brandFull = title + ' | Ravenmille Indonesia';
-      if (brandFull.length <= 60) return brandFull;
-      return branded;
+    if (countWords(branded) <= 6) {
+      var map = {
+        ANALISIS: 'Analisis Biaya & Kepemilikan Mobil',
+        TIPS: 'Panduan Inspeksi & Beli Mobil Bekas',
+        PANDUAN: 'Panduan Lengkap Pemilik Kendaraan',
+        BERITA: 'Berita & Riset Otomotif Indonesia'
+      };
+      var addition = map[cat] || 'Panduan Hitung Biaya & Risiko Mobil';
+      var expanded = title + ': ' + addition + suffix;
+      if (expanded.length <= 68 && countWords(expanded) > 6) return expanded;
+      return title + ' – Panduan Otomotif Indonesia' + suffix;
     }
 
-    // If raw title itself is already optimal (50–60 chars) without truncation
-    if (title.length >= 50 && title.length <= 60) {
+    if (countWords(title) > 6 && title.length <= 60) {
       return title;
     }
 
-    var maxTitlePart = 60 - ' | Ravenmille'.length; // 47 chars
-    return truncateWordBoundary(title, maxTitlePart) + ' | Ravenmille';
+    return truncateWordBoundary(title, 66 - suffix.length) + suffix;
   }
 
   function buildMetaDescription(article, plainText) {
@@ -338,6 +347,13 @@
   async function loadDetail() {
     var container = document.getElementById('detail-berita-artikel');
     var id = new URLSearchParams(window.location.search).get('id');
+
+    if (container) {
+      var ssrId = container.getAttribute('data-ssr-article-id');
+      if (ssrId && ((id && ssrId === id) || ssrId === 'not-found')) {
+        return;
+      }
+    }
 
     if (!id) {
       renderNotFound(container, 'Tautan artikel tidak lengkap atau ID artikel tidak ditemukan.');

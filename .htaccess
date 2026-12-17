@@ -1,0 +1,8 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Server-side render article detail pages on Apache/cPanel shared hosting
+  RewriteCond %{QUERY_STRING} (^|&)id=([^&]+) [NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^detail-berita\.html$ detail-berita.php [L,QSA]
+</IfModule>
