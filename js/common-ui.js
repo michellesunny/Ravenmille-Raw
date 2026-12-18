@@ -1591,12 +1591,26 @@
   document.addEventListener('DOMContentLoaded', function () {
     var menuButton = document.getElementById('mobile-menu-toggle');
     var mobileDrawer = document.getElementById('mobile-nav-drawer');
+    var mobileDrawerLinks = document.querySelector('#mobile-nav-drawer .mobile-drawer-links');
+
+    if (mobileDrawerLinks && !mobileDrawerLinks.querySelector('a.nav-link')) {
+      document.querySelectorAll('.nav-utama a.nav-link').forEach(function (srcLink) {
+        mobileDrawerLinks.appendChild(srcLink.cloneNode(true));
+      });
+    }
 
     if (menuButton && mobileDrawer) {
       menuButton.addEventListener('click', function () {
         var expanded = menuButton.getAttribute('aria-expanded') === 'true';
         menuButton.setAttribute('aria-expanded', String(!expanded));
         mobileDrawer.classList.toggle('is-open', !expanded);
+      });
+    }
+
+    var scrollTopBtn = document.querySelector('.footer-scroll-top');
+    if (scrollTopBtn) {
+      scrollTopBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 

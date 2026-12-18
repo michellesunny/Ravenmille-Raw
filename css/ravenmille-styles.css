@@ -1106,7 +1106,7 @@ button, input, select, textarea {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.65fr 0.95fr 0.95fr 1.35fr;
+  grid-template-columns: 1.8fr 1fr 1fr;
   gap: 36px;
 }
 
@@ -1162,6 +1162,13 @@ button, input, select, textarea {
 
 .footer-link:hover::after {
   transform: scaleX(1);
+}
+
+.footer-scroll-top {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .footer-contact-list {
@@ -1246,7 +1253,7 @@ button, input, select, textarea {
 
 @media (max-width: 1024px) {
   .footer-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr;
     gap: 28px 24px;
   }
 }
@@ -2102,6 +2109,7 @@ button, input, select, textarea {
 .masalah-card,
 .direktori-card,
 .berita-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -2325,6 +2333,20 @@ button, input, select, textarea {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--color-navy);
+}
+
+.berita-stretched-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+}
+
+.berita-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .artikel-detail-body {

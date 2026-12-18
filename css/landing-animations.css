@@ -449,6 +449,7 @@
 }
 
 .fitur-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -607,7 +608,16 @@
   font-size: 0.85rem;
   font-weight: 800;
   color: var(--color-navy);
+  text-decoration: none;
   transition: border-color var(--transition-smooth);
+}
+
+.fitur-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 24px;
 }
 
 .fitur-card:hover .fitur-card-link {

@@ -301,8 +301,8 @@ if (count($rows) === 0) {
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' .
         '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' .
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' .
-          '<a href="berita-otomotif.html" class="btn btn-primary">Kembali ke Daftar Berita</a>' .
-          '<a href="kalkulator-tco.html" class="btn btn-secondary">Buka Kalkulator TCO</a>' .
+          '<a href="berita-otomotif.html" class="btn btn-primary">← Berita</a>' .
+          '<a href="kalkulator-tco.html" class="btn btn-secondary">Hitung TCO</a>' .
         '</div>' .
       '</div>' .
     '</article>';
@@ -398,14 +398,12 @@ if (count($related) > 0) {
     $exc = rm_truncate_words((string)($item['excerpt'] ?? ''), 120);
     $cards .=
       '<article class="kartu-utama berita-card" style="padding: 0; overflow: hidden;">' .
-        '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="berita-card-link">' .
-          '<div class="berita-card-body">' .
-            '<div class="meta-row"><span>' . htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') . '</span><span aria-hidden="true">·</span><span>' . htmlspecialchars(rm_format_date_id($item['created_at'] ?? null), ENT_QUOTES, 'UTF-8') . '</span></div>' .
-            '<h3 class="berita-card-title" style="font-size: 1rem;">' . htmlspecialchars((string)$item['title'], ENT_QUOTES, 'UTF-8') . '</h3>' .
-            ($exc !== '' ? '<p class="berita-card-excerpt">' . htmlspecialchars($exc, ENT_QUOTES, 'UTF-8') . '</p>' : '') .
-            '<span class="berita-read-more">Baca Artikel →</span>' .
-          '</div>' .
-        '</a>' .
+        '<div class="berita-card-body">' .
+          '<div class="meta-row"><span>' . htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') . '</span><span aria-hidden="true">·</span><span>' . htmlspecialchars(rm_format_date_id($item['created_at'] ?? null), ENT_QUOTES, 'UTF-8') . '</span></div>' .
+          '<h3 class="berita-card-title" style="font-size: 1rem;">' . htmlspecialchars((string)$item['title'], ENT_QUOTES, 'UTF-8') . '</h3>' .
+          ($exc !== '' ? '<p class="berita-card-excerpt">' . htmlspecialchars($exc, ENT_QUOTES, 'UTF-8') . '</p>' : '') .
+          '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="berita-read-more berita-stretched-link">Baca Artikel →</a>' .
+        '</div>' .
       '</article>';
   }
   $relatedHtml =

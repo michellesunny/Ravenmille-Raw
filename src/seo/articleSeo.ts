@@ -420,18 +420,16 @@ function renderRelatedSectionHtml(related: NewsArticle[]): string {
       const excerpt = truncateWordBoundary(item.excerpt || '', 120);
       return (
         '<article class="kartu-utama berita-card" style="padding: 0; overflow: hidden;">' +
-          `<a href="${href}" class="berita-card-link">` +
-            '<div class="berita-card-body">' +
-              '<div class="meta-row">' +
-                `<span>${escapeHtml(cat)}</span>` +
-                '<span aria-hidden="true">·</span>' +
-                `<span>${escapeHtml(formatDateID(item.created_at))}</span>` +
-              '</div>' +
-              `<h3 class="berita-card-title" style="font-size: 1rem;">${escapeHtml(item.title)}</h3>` +
-              (excerpt ? `<p class="berita-card-excerpt">${escapeHtml(excerpt)}</p>` : '') +
-              '<span class="berita-read-more">Baca Artikel →</span>' +
+          '<div class="berita-card-body">' +
+            '<div class="meta-row">' +
+              `<span>${escapeHtml(cat)}</span>` +
+              '<span aria-hidden="true">·</span>' +
+              `<span>${escapeHtml(formatDateID(item.created_at))}</span>` +
             '</div>' +
-          '</a>' +
+            `<h3 class="berita-card-title" style="font-size: 1rem;">${escapeHtml(item.title)}</h3>` +
+            (excerpt ? `<p class="berita-card-excerpt">${escapeHtml(excerpt)}</p>` : '') +
+            `<a href="${href}" class="berita-read-more berita-stretched-link">Baca Artikel →</a>` +
+          '</div>' +
         '</article>'
       );
     })
@@ -596,8 +594,8 @@ export function renderNotFoundIntoTemplate(templateHtml: string): string {
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' +
         '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' +
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' +
-          '<a href="berita-otomotif.html" class="btn btn-primary">Kembali ke Daftar Berita</a>' +
-          '<a href="kalkulator-tco.html" class="btn btn-secondary">Buka Kalkulator TCO</a>' +
+          '<a href="berita-otomotif.html" class="btn btn-primary">← Berita</a>' +
+          '<a href="kalkulator-tco.html" class="btn btn-secondary">Hitung TCO</a>' +
         '</div>' +
       '</div>' +
     '</article>';

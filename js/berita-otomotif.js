@@ -52,21 +52,19 @@
       var cardExcerpt = article.excerpt || ui.extractPlainText(article.content).slice(0, 150);
       return (
         '<article class="kartu-utama berita-card">' +
-          '<a href="' + detailUrl + '" class="berita-card-link">' +
-            '<div class="kendaraan-image-wrapper berita-card-thumb">' +
-              ui.renderKendaraanImage(cardImage, 'Ilustrasi artikel ' + article.title, cat) +
+          '<div class="kendaraan-image-wrapper berita-card-thumb">' +
+            ui.renderKendaraanImage(cardImage, 'Ilustrasi artikel ' + article.title, cat) +
+          '</div>' +
+          '<div class="berita-card-body">' +
+            '<div class="meta-row">' +
+              '<span>' + ui.escapeHtml(cat) + '</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span>' + ui.escapeHtml(ui.formatDateID(article.created_at)) + '</span>' +
             '</div>' +
-            '<div class="berita-card-body">' +
-              '<div class="meta-row">' +
-                '<span>' + ui.escapeHtml(cat) + '</span>' +
-                '<span aria-hidden="true">·</span>' +
-                '<span>' + ui.escapeHtml(ui.formatDateID(article.created_at)) + '</span>' +
-              '</div>' +
-              '<h2 class="berita-card-title">' + ui.escapeHtml(article.title) + '</h2>' +
-              '<p class="berita-card-excerpt">' + ui.escapeHtml(cardExcerpt) + '</p>' +
-              '<span class="berita-read-more">Baca Selengkapnya →</span>' +
-            '</div>' +
-          '</a>' +
+            '<h2 class="berita-card-title">' + ui.escapeHtml(article.title) + '</h2>' +
+            '<p class="berita-card-excerpt">' + ui.escapeHtml(cardExcerpt) + '</p>' +
+            '<a href="' + detailUrl + '" class="berita-read-more berita-stretched-link">Baca Artikel →</a>' +
+          '</div>' +
         '</article>'
       );
     }).join('');
