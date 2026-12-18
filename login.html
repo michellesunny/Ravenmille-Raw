@@ -5,13 +5,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk ke Ravenmille – Akun &amp; Analisis Kendaraan</title>
-  <meta name="description" content="Masuk ke akun Ravenmille Anda menggunakan Google atau email untuk mengelola profil dan konsultasi kendaraan.">
+  <meta name="description"
+    content="Masuk ke akun Ravenmille Anda menggunakan Google atau email untuk mengelola profil dan konsultasi kendaraan.">
   <meta name="robots" content="noindex, follow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/png"
+    href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
   <link rel="stylesheet" href="css/ravenmille-styles.css">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -21,7 +25,8 @@
     <section class="auth-split-left" aria-labelledby="auth-page-heading">
       <div class="auth-split-topbar">
         <a href="index.html" class="brand-wordmark" aria-label="Ravenmille">
-          <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img" style="height: 44px;">
+          <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png"
+            alt="Ravenmille" class="brand-logo-img" style="height: 44px;">
         </a>
         <a href="index.html" class="auth-back-link">← Beranda</a>
       </div>
@@ -39,10 +44,14 @@
           <div id="auth-oauth-section">
             <button type="button" id="btn-google-oauth" class="btn-google-oauth">
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.31 0 3.26 2.69 1.29 6.61l3.66 2.84C5.81 6.86 8.65 5 12 5z"/>
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.72 2.89c2.17-2.01 3.7-4.96 3.7-8.71z"/>
-                <path fill="#FBBC05" d="M4.95 14.55A7.2 7.2 0 0 1 4.58 12c0-.89.15-1.75.42-2.55L1.34 6.61A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l3.66-2.84z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.72-2.89c-1.08.72-2.45 1.16-4.21 1.16-3.35 0-6.19-2.26-7.2-5.31l-3.66 2.84C3.26 21.31 7.31 24 12 24z"/>
+                <path fill="#EA4335"
+                  d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.31 0 3.26 2.69 1.29 6.61l3.66 2.84C5.81 6.86 8.65 5 12 5z" />
+                <path fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.72 2.89c2.17-2.01 3.7-4.96 3.7-8.71z" />
+                <path fill="#FBBC05"
+                  d="M4.95 14.55A7.2 7.2 0 0 1 4.58 12c0-.89.15-1.75.42-2.55L1.34 6.61A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l3.66-2.84z" />
+                <path fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.72-2.89c-1.08.72-2.45 1.16-4.21 1.16-3.35 0-6.19-2.26-7.2-5.31l-3.66 2.84C3.26 21.31 7.31 24 12 24z" />
               </svg>
               <span>Lanjutkan dengan Google</span>
             </button>
@@ -56,7 +65,8 @@
           <form id="auth-form-signin" class="auth-stack-form" novalidate>
             <div class="form-group">
               <label for="auth-signin-email" class="form-label">Email</label>
-              <input type="email" id="auth-signin-email" class="form-input" placeholder="nama@email.com" autocomplete="email" required>
+              <input type="email" id="auth-signin-email" class="form-input" placeholder="nama@email.com"
+                autocomplete="email" required>
             </div>
 
             <div class="form-group">
@@ -65,11 +75,14 @@
                 <button type="button" id="btn-go-forgot" class="auth-pill-helper">Lupa kata sandi?</button>
               </div>
               <div class="rm-password-wrap">
-                <input type="password" id="auth-signin-password" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
-                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-signin-password" aria-label="Tampilkan atau sembunyikan kata sandi">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                <input type="password" id="auth-signin-password" class="form-input" placeholder="Masukkan kata sandi"
+                  autocomplete="current-password" required>
+                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-signin-password"
+                  aria-label="Tampilkan atau sembunyikan kata sandi">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
               </div>
@@ -90,7 +103,8 @@
           <form id="auth-form-forgot" class="auth-stack-form" novalidate hidden>
             <div class="form-group">
               <label for="auth-forgot-email" class="form-label">Email terdaftar</label>
-              <input type="email" id="auth-forgot-email" class="form-input" placeholder="nama@email.com" autocomplete="email" required>
+              <input type="email" id="auth-forgot-email" class="form-input" placeholder="nama@email.com"
+                autocomplete="email" required>
             </div>
 
             <button type="submit" id="auth-forgot-submit" class="btn btn-primary btn-full auth-submit-btn">
@@ -109,11 +123,14 @@
             <div class="form-group">
               <label for="auth-recovery-password" class="form-label">Kata sandi baru (Minimal 6 karakter)</label>
               <div class="rm-password-wrap">
-                <input type="password" id="auth-recovery-password" class="form-input" placeholder="Buat kata sandi baru" autocomplete="new-password" minlength="6" required>
-                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-recovery-password" aria-label="Tampilkan atau sembunyikan kata sandi">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                <input type="password" id="auth-recovery-password" class="form-input" placeholder="Buat kata sandi baru"
+                  autocomplete="new-password" minlength="6" required>
+                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-recovery-password"
+                  aria-label="Tampilkan atau sembunyikan kata sandi">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
               </div>
@@ -122,11 +139,14 @@
             <div class="form-group">
               <label for="auth-recovery-confirm" class="form-label">Konfirmasi kata sandi baru</label>
               <div class="rm-password-wrap">
-                <input type="password" id="auth-recovery-confirm" class="form-input" placeholder="Ulangi kata sandi baru" autocomplete="new-password" minlength="6" required>
-                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-recovery-confirm" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                <input type="password" id="auth-recovery-confirm" class="form-input"
+                  placeholder="Ulangi kata sandi baru" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="rm-password-toggle auth-eye-btn" data-toggle-pw="auth-recovery-confirm"
+                  aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
               </div>
@@ -143,31 +163,37 @@
             <div class="rm-profile-summary" style="margin-top: 0;">
               <div class="auth-avatar-chip" id="auth-signed-avatar">RM</div>
               <div style="min-width: 0;">
-                <strong id="auth-signed-name" style="display:block; font-size:0.95rem; font-weight:800; color:var(--color-navy);">Pengguna</strong>
-                <span id="auth-signed-email" style="display:block; font-size:0.78rem; color:var(--color-ink-muted); word-break:break-all;"></span>
+                <strong id="auth-signed-name"
+                  style="display:block; font-size:0.95rem; font-weight:800; color:var(--color-navy);">Pengguna</strong>
+                <span id="auth-signed-email"
+                  style="display:block; font-size:0.78rem; color:var(--color-ink-muted); word-break:break-all;"></span>
               </div>
             </div>
             <a href="kalkulator-tco.html" id="auth-continue-btn" class="btn btn-primary btn-full auth-submit-btn">
               <span>Lanjutkan ke Kalkulator TCO</span>
               <span aria-hidden="true">→</span>
             </a>
-            <button type="button" id="auth-page-signout" class="btn btn-secondary btn-full" style="color:#b91c1c;">Keluar dari Akun</button>
+            <button type="button" id="auth-page-signout" class="btn btn-secondary btn-full"
+              style="color:#b91c1c;">Keluar dari Akun</button>
           </div>
         </div>
 
         <div class="auth-bottom-contact">
-          <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="auth-contact-chip">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+            target="_blank" rel="noopener noreferrer" class="auth-contact-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
             </svg>
             <span>@ravenmille88</span>
           </a>
           <a href="mailto:support@ravenmille.com" class="auth-contact-chip">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-              <polyline points="22,6 12,13 2,6"/>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
             </svg>
             <span>support@ravenmille.com</span>
           </a>
@@ -179,7 +205,8 @@
     <aside class="auth-split-right" aria-label="Visual kendaraan dan grafik proyeksi biaya Ravenmille">
       <div class="auth-showcase-surface">
         <div class="auth-showcase-media">
-          <img src="/src/assets/images/auth_car_showcase_1797256112968.jpg" alt="Ilustrasi SUV modern di studio otomotif Ravenmille" referrerpolicy="no-referrer">
+          <img src="/src/assets/images/auth_car_showcase_1797256112968.jpg"
+            alt="Ilustrasi SUV modern di studio otomotif Ravenmille" referrerpolicy="no-referrer">
           <div class="auth-showcase-media-scrim">
             <span class="auth-showcase-kicker">Ravenmille Financial &amp; Risk Audit</span>
             <h2 class="auth-showcase-media-title">Ketahui Biaya Riil Sebelum Membeli Mobil</h2>
@@ -195,42 +222,45 @@
             </div>
           </div>
 
-          <svg class="auth-chart-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafik proyeksi TCO dan depresiasi nilai kendaraan 5 tahun">
+          <svg class="auth-chart-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-label="Grafik proyeksi TCO dan depresiasi nilai kendaraan 5 tahun">
             <defs>
               <linearGradient id="tcoAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32"/>
-                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
               </linearGradient>
               <linearGradient id="resaleAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
               </linearGradient>
             </defs>
 
             <!-- Grid lines -->
-            <line x1="28" y1="22" x2="444" y2="22" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
-            <line x1="28" y1="56" x2="444" y2="56" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
-            <line x1="28" y1="90" x2="444" y2="90" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
-            <line x1="28" y1="124" x2="444" y2="124" stroke="rgba(255,255,255,0.14)"/>
+            <line x1="28" y1="22" x2="444" y2="22" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+            <line x1="28" y1="56" x2="444" y2="56" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+            <line x1="28" y1="90" x2="444" y2="90" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+            <line x1="28" y1="124" x2="444" y2="124" stroke="rgba(255,255,255,0.14)" />
 
             <!-- Area fills -->
-            <path d="M28 112 L132 95 L236 76 L340 53 L444 26 L444 124 L28 124 Z" fill="url(#tcoAreaGrad)"/>
-            <path d="M28 30 L132 48 L236 67 L340 84 L444 98 L444 124 L28 124 Z" fill="url(#resaleAreaGrad)"/>
+            <path d="M28 112 L132 95 L236 76 L340 53 L444 26 L444 124 L28 124 Z" fill="url(#tcoAreaGrad)" />
+            <path d="M28 30 L132 48 L236 67 L340 84 L444 98 L444 124 L28 124 Z" fill="url(#resaleAreaGrad)" />
 
             <!-- Curves -->
-            <path d="M28 30 L132 48 L236 67 L340 84 L444 98" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M28 112 L132 95 L236 76 L340 53 L444 26" stroke="#fbbf24" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28 30 L132 48 L236 67 L340 84 L444 98" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M28 112 L132 95 L236 76 L340 53 L444 26" stroke="#fbbf24" stroke-width="2.75"
+              stroke-linecap="round" stroke-linejoin="round" />
 
             <!-- Nodes -->
-            <circle cx="28" cy="112" r="4" fill="#fbbf24"/>
-            <circle cx="132" cy="95" r="4" fill="#fbbf24"/>
-            <circle cx="236" cy="76" r="4" fill="#fbbf24"/>
-            <circle cx="340" cy="53" r="4" fill="#fbbf24"/>
-            <circle cx="444" cy="26" r="4.5" fill="#fbbf24" stroke="#0f1b38" stroke-width="2"/>
+            <circle cx="28" cy="112" r="4" fill="#fbbf24" />
+            <circle cx="132" cy="95" r="4" fill="#fbbf24" />
+            <circle cx="236" cy="76" r="4" fill="#fbbf24" />
+            <circle cx="340" cy="53" r="4" fill="#fbbf24" />
+            <circle cx="444" cy="26" r="4.5" fill="#fbbf24" stroke="#0f1b38" stroke-width="2" />
 
-            <circle cx="28" cy="30" r="3.5" fill="#38bdf8"/>
-            <circle cx="236" cy="67" r="3.5" fill="#38bdf8"/>
-            <circle cx="444" cy="98" r="4" fill="#38bdf8" stroke="#0f1b38" stroke-width="2"/>
+            <circle cx="28" cy="30" r="3.5" fill="#38bdf8" />
+            <circle cx="236" cy="67" r="3.5" fill="#38bdf8" />
+            <circle cx="444" cy="98" r="4" fill="#38bdf8" stroke="#0f1b38" stroke-width="2" />
 
             <!-- X Axis Labels -->
             <text x="28" y="144" fill="#94a3b8" font-size="11" font-weight="600" text-anchor="middle">Thn 1</text>

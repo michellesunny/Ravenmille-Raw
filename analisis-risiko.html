@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Analisis Risiko &amp; Checklist Mobil Bekas | Ravenmille</title>
-  <meta name="description" content="Evaluasi skor risiko mobil bekas: deteksi anomali odometer, riwayat tabrakan sasis, potensi bekas banjir, serta cetak checklist inspeksi lapangan.">
+  <meta name="description"
+    content="Evaluasi skor risiko mobil bekas: deteksi anomali odometer, riwayat tabrakan sasis, potensi bekas banjir, serta cetak checklist inspeksi lapangan.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ravenmille.my.id/analisis-risiko.html">
   <meta property="og:type" content="website">
@@ -13,17 +14,22 @@
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://ravenmille.my.id/analisis-risiko.html">
   <meta property="og:title" content="Analisis Risiko &amp; Checklist Mobil Bekas | Ravenmille">
-  <meta property="og:description" content="Sistem evaluasi risiko mobil bekas dan lembar checklist inspeksi lapangan interaktif sebelum membayar DP.">
+  <meta property="og:description"
+    content="Sistem evaluasi risiko mobil bekas dan lembar checklist inspeksi lapangan interaktif sebelum membayar DP.">
   <meta property="og:image" content="https://ravenmille.my.id/images/ilustrasi-analisis-risiko.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Analisis Risiko &amp; Checklist Mobil Bekas | Ravenmille">
-  <meta name="twitter:description" content="Sistem evaluasi risiko mobil bekas dan lembar checklist inspeksi lapangan interaktif sebelum membayar DP.">
+  <meta name="twitter:description"
+    content="Sistem evaluasi risiko mobil bekas dan lembar checklist inspeksi lapangan interaktif sebelum membayar DP.">
   <meta name="twitter:image" content="https://ravenmille.my.id/images/ilustrasi-analisis-risiko.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/png"
+    href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
   <link rel="stylesheet" href="css/ravenmille-styles.css">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="application/ld+json">
   {
@@ -48,7 +54,8 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a href="index.html" class="brand-wordmark" aria-label="Ravenmille">
-        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille"
+          class="brand-logo-img">
       </a>
 
       <nav class="nav-utama" aria-label="Navigasi utama">
@@ -62,8 +69,10 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false"
+          aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -82,7 +91,8 @@
       <span class="meta-kicker">Inspection Intelligence</span>
       <h1 class="judul-halaman" style="margin-top: 6px;">Analisis Risiko &amp; Checklist Inspeksi Mobil Bekas</h1>
       <p class="teks-pengantar" style="margin-top: 10px;">
-        Evaluasi tingkat kerentanan komponen vital, potensi manipulasi odometer, serta riwayat tabrak atau banjir sebelum melakukan transaksi, lengkap dengan lembar pemeriksaan lapangan.
+        Evaluasi tingkat kerentanan komponen vital, potensi manipulasi odometer, serta riwayat tabrak atau banjir
+        sebelum melakukan transaksi, lengkap dengan lembar pemeriksaan lapangan.
       </p>
       <div class="no-print" style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
         <button type="button" id="btn-cetak-checklist" class="btn btn-secondary btn-sm">Cetak Lembar Checklist</button>
@@ -92,15 +102,18 @@
     <section class="split-asimetris">
       <!-- Form Parameter -->
       <div class="kartu-utama">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
+        <div
+          style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
           <h2 class="judul-seksi" style="font-size: 1.2rem;">Parameter Riwayat Unit Bekas</h2>
           <span class="meta-row" style="font-size: 0.78rem;">Wajib diisi (*)</span>
         </div>
 
-        <form id="form-analisis-risiko" style="display: flex; flex-direction: column; gap: 16px; margin-top: 18px;" onsubmit="return false;">
+        <form id="form-analisis-risiko" style="display: flex; flex-direction: column; gap: 16px; margin-top: 18px;"
+          onsubmit="return false;">
           <div class="form-group">
             <label class="form-label" for="risiko-model">Model / Tipe Mobil yang Diinspeksi *</label>
-            <input type="text" id="risiko-model" list="risiko-model-list" class="form-input" placeholder="Contoh: Honda HR-V 1.5 E CVT 2017">
+            <input type="text" id="risiko-model" list="risiko-model-list" class="form-input"
+              placeholder="Contoh: Honda HR-V 1.5 E CVT 2017">
             <datalist id="risiko-model-list"></datalist>
           </div>
 
@@ -111,7 +124,8 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="risiko-odometer">Odometer Saat Ini (km) *</label>
-              <input type="number" id="risiko-odometer" class="form-input" min="0" step="1000" placeholder="Contoh: 85000">
+              <input type="number" id="risiko-odometer" class="form-input" min="0" step="1000"
+                placeholder="Contoh: 85000">
             </div>
           </div>
 
@@ -162,7 +176,8 @@
             <button type="button" id="btn-analisis-risiko" class="btn btn-accent btn-lg" style="width: 100%;" disabled>
               Kalkulasi &amp; Analisis Risiko Unit →
             </button>
-            <p id="risiko-helper-text" style="font-size: 0.8rem; color: #64748b; text-align: center; margin-top: 8px; font-weight: 600;">
+            <p id="risiko-helper-text"
+              style="font-size: 0.8rem; color: #64748b; text-align: center; margin-top: 8px; font-weight: 600;">
               Isi Model Mobil dan Odometer saat ini untuk melihat evaluasi risiko.
             </p>
           </div>
@@ -171,16 +186,19 @@
 
       <!-- Panel Hasil Evaluasi -->
       <div>
-        <div id="risiko-placeholder" class="kartu-utama" style="border-style: dashed; text-align: center; display: flex; flex-direction: column; gap: 18px;">
+        <div id="risiko-placeholder" class="kartu-utama"
+          style="border-style: dashed; text-align: center; display: flex; flex-direction: column; gap: 18px;">
           <div>
             <span class="meta-kicker">Menunggu Input Lengkap</span>
             <h2 class="judul-seksi" style="margin-top: 8px;">Hasil Evaluasi Belum Tersedia</h2>
             <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin-top: 8px;">
-              Lengkapi parameter unit pada formulir di samping lalu tekan tombol analisis untuk menghasilkan skor kerentanan dan estimasi risiko komponen.
+              Lengkapi parameter unit pada formulir di samping lalu tekan tombol analisis untuk menghasilkan skor
+              kerentanan dan estimasi risiko komponen.
             </p>
           </div>
 
-          <div class="kartu-sekunder" style="text-align: left; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
+          <div class="kartu-sekunder"
+            style="text-align: left; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
             <strong style="color: #162447;">Status Kelengkapan Parameter</strong>
             <div style="display: flex; justify-content: space-between; gap: 8px;">
               <span>Model Mobil</span>
@@ -198,7 +216,8 @@
         </div>
 
         <div id="risiko-hasil" class="kartu-gelap" style="display: flex; flex-direction: column; gap: 18px;" hidden>
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.14);">
+          <div
+            style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.14);">
             <div>
               <span class="meta-kicker">Hasil Evaluasi Unit</span>
               <h2 id="hasil-nama-unit" style="font-size: 1.25rem; font-weight: 900; margin-top: 4px;">Kendaraan Uji</h2>
@@ -209,8 +228,10 @@
           <div class="risiko-score-panel">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
               <div>
-                <span style="font-size: 0.75rem; color: #bfdbfe; font-weight: 700; text-transform: uppercase;">Skor Kerentanan</span>
-                <div class="tabular-nums" style="font-size: 2.25rem; font-weight: 900; color: #fbbf24; line-height: 1.1; margin-top: 4px;">
+                <span style="font-size: 0.75rem; color: #bfdbfe; font-weight: 700; text-transform: uppercase;">Skor
+                  Kerentanan</span>
+                <div class="tabular-nums"
+                  style="font-size: 2.25rem; font-weight: 900; color: #fbbf24; line-height: 1.1; margin-top: 4px;">
                   <span id="hasil-skor">15</span> <span style="font-size: 1rem; color: #cbd5e1;">/ 100</span>
                 </div>
               </div>
@@ -227,11 +248,15 @@
           <p id="hasil-ringkasan" style="font-size: 0.9rem; line-height: 1.6; color: #e2e8f0;"></p>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <h3 id="hasil-faktor-judul" style="font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #fbbf24;">Faktor Pemicu Risiko</h3>
-            <div id="hasil-daftar-faktor" style="display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto;"></div>
+            <h3 id="hasil-faktor-judul"
+              style="font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #fbbf24;">
+              Faktor Pemicu Risiko</h3>
+            <div id="hasil-daftar-faktor"
+              style="display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto;"></div>
           </div>
 
-          <div class="no-print" style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14);">
+          <div class="no-print"
+            style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14);">
             <a href="bengkel-inspektor.html" class="btn btn-whatsapp" style="width: 100%;">Sewa Inspektor</a>
             <a href="masalah-kendaraan.html" class="btn btn-secondary btn-sm" style="width: 100%;">Katalog Masalah</a>
           </div>
@@ -241,10 +266,12 @@
 
     <!-- Checklist Lapangan Interaktif -->
     <section class="kartu-utama">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
+      <div
+        style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
         <div>
           <span class="meta-kicker">Daftar Cek Lapangan Interaktif</span>
-          <h2 id="checklist-judul" class="judul-seksi" style="margin-top: 4px;">Checklist Inspeksi Lapangan Unit Bekas</h2>
+          <h2 id="checklist-judul" class="judul-seksi" style="margin-top: 4px;">Checklist Inspeksi Lapangan Unit Bekas
+          </h2>
           <p style="font-size: 0.9rem; color: #475569; margin-top: 4px;">
             Tandai setiap poin setelah Anda memeriksanya secara langsung di lokasi unit.
           </p>
@@ -252,8 +279,10 @@
 
         <div class="risiko-checklist-status" style="display: flex; align-items: center; gap: 14px;">
           <div style="text-align: right;" class="tabular-nums">
-            <strong id="checklist-counter" style="display: block; font-size: 0.95rem; color: #162447;">0 / 12 Selesai</strong>
-            <span id="checklist-percent" style="font-size: 0.8rem; color: #64748b; font-weight: 700;">0% Terverifikasi</span>
+            <strong id="checklist-counter" style="display: block; font-size: 0.95rem; color: #162447;">0 / 12
+              Selesai</strong>
+            <span id="checklist-percent" style="font-size: 0.8rem; color: #64748b; font-weight: 700;">0%
+              Terverifikasi</span>
           </div>
           <div class="progress-track is-light" style="width: 120px;">
             <div id="checklist-progress-fill" class="progress-fill" style="width: 0%; background-color: #162447;"></div>
@@ -261,7 +290,8 @@
         </div>
       </div>
 
-      <div class="no-print" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px;">
+      <div class="no-print"
+        style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px;">
         <div class="filter-bar">
           <button type="button" class="filter-btn is-active" data-checklist-filter="all">Semua Item</button>
           <button type="button" class="filter-btn" data-checklist-filter="priority">Prioritas Tinggi</button>
@@ -279,10 +309,12 @@
       <div class="footer-grid">
         <div class="footer-brand-col">
           <div class="brand-wordmark brand-logo-plate">
-            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png"
+              alt="Ravenmille" class="brand-logo-img">
           </div>
           <p class="footer-desc">
-            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas sebelum Anda membeli.
+            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas
+            sebelum Anda membeli.
           </p>
         </div>
 
@@ -299,7 +331,8 @@
           <p class="footer-heading">Hubungi Kami</p>
           <ul class="footer-links">
             <li>
-              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
+              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+                target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
             </li>
             <li>
               <a href="mailto:support@ravenmille.com" class="footer-link">Kirim Email →</a>
@@ -310,7 +343,8 @@
 
       <div class="footer-bottom">
         <p>© 2026 Ravenmille Indonesia. Independent Automotive Financial &amp; Risk Intelligence.</p>
-        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke atas ↑</button>
+        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke
+          atas ↑</button>
       </div>
     </div>
   </footer>

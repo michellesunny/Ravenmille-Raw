@@ -5,13 +5,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Ravenmille – Input Data Supabase</title>
-  <meta name="description" content="Halaman terpisah Admin Ravenmille untuk menambah, mengedit, dan menghapus data kendaraan, masalah teknis, inspektor, bengkel, dan berita pada Supabase.">
+  <meta name="description"
+    content="Halaman terpisah Admin Ravenmille untuk menambah, mengedit, dan menghapus data kendaraan, masalah teknis, inspektor, bengkel, dan berita pada Supabase.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/png"
+    href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
   <link rel="stylesheet" href="css/ravenmille-styles.css">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -21,11 +25,14 @@
     <div class="admin-standalone-header-inner">
       <div class="brand-wordmark" style="color: #ffffff; gap: 14px;">
         <span class="brand-logo-plate" style="padding: 4px 10px;">
-          <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img" style="height: 38px;">
+          <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png"
+            alt="Ravenmille" class="brand-logo-img" style="height: 38px;">
         </span>
         <div>
           <span style="display: block; line-height: 1.1; font-size: 0.98rem;">Admin Portal</span>
-          <small style="display: block; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; text-transform: none; letter-spacing: 0;">Input Data Supabase</small>
+          <small
+            style="display: block; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; text-transform: none; letter-spacing: 0;">Input
+            Data Supabase</small>
         </div>
       </div>
 
@@ -38,15 +45,18 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
         <div>
           <span class="meta-kicker">Manajemen Basis Data Terpisah</span>
-          <h1 class="judul-halaman" style="margin-top: 6px; font-size: clamp(1.5rem, 2.8vw, 2.1rem);">Input &amp; Kelola Data Supabase</h1>
+          <h1 class="judul-halaman" style="margin-top: 6px; font-size: clamp(1.5rem, 2.8vw, 2.1rem);">Input &amp; Kelola
+            Data Supabase</h1>
           <p class="teks-pengantar" style="margin-top: 8px; font-size: 0.9375rem;">
-            Kelola katalog kendaraan, masalah teknis, profil inspektor, bengkel spesialis, dan artikel berita. Perubahan langsung tersinkronisasi dengan database Supabase Ravenmille.
+            Kelola katalog kendaraan, masalah teknis, profil inspektor, bengkel spesialis, dan artikel berita. Perubahan
+            langsung tersinkronisasi dengan database Supabase Ravenmille.
           </p>
         </div>
       </div>
 
       <div id="supabase-config-warning" class="status-banner is-danger" style="margin-top: 16px;" hidden>
-        Koneksi SDK Supabase tidak termuat. Pastikan skrip Supabase CDN dan <code>js/supabase-client.js</code> dapat diakses.
+        Koneksi SDK Supabase tidak termuat. Pastikan skrip Supabase CDN dan <code>js/supabase-client.js</code> dapat
+        diakses.
       </div>
 
       <div class="filter-bar" style="margin-top: 20px;" role="tablist" aria-label="Kategori data admin">
@@ -151,11 +161,13 @@
           </div>
           <div class="form-group">
             <label for="masalah-gejala" class="form-label">Gejala Fisik</label>
-            <textarea id="masalah-gejala" class="form-textarea" placeholder="Jelaskan bunyi atau tanda kerusakan..."></textarea>
+            <textarea id="masalah-gejala" class="form-textarea"
+              placeholder="Jelaskan bunyi atau tanda kerusakan..."></textarea>
           </div>
           <div class="form-group">
             <label for="masalah-solusi" class="form-label">Solusi &amp; Pencegahan</label>
-            <textarea id="masalah-solusi" class="form-textarea" placeholder="Jelaskan langkah perbaikan dan pencegahannya..."></textarea>
+            <textarea id="masalah-solusi" class="form-textarea"
+              placeholder="Jelaskan langkah perbaikan dan pencegahannya..."></textarea>
           </div>
           <div class="form-group">
             <label for="masalah-gambar" class="form-label">Gambar Komponen (Opsional)</label>
@@ -200,7 +212,8 @@
           </div>
           <div class="form-group">
             <label for="inspektor-keahlian" class="form-label">Keahlian (Pisahkan dengan koma)</label>
-            <textarea id="inspektor-keahlian" class="form-textarea" placeholder="CVT, Kelistrikan ECU, Sasis &amp; Bekas Banjir"></textarea>
+            <textarea id="inspektor-keahlian" class="form-textarea"
+              placeholder="CVT, Kelistrikan ECU, Sasis &amp; Bekas Banjir"></textarea>
           </div>
           <div class="form-group">
             <label for="inspektor-gambar" class="form-label">Foto Profil Inspektor (Opsional)</label>
@@ -245,7 +258,8 @@
           </div>
           <div class="form-group">
             <label for="bengkel-layanan" class="form-label">Layanan Unggulan (Pisahkan dengan koma)</label>
-            <textarea id="bengkel-layanan" class="form-textarea" placeholder="Tune Up, Overhaul Kaki-kaki, Overhaul CVT"></textarea>
+            <textarea id="bengkel-layanan" class="form-textarea"
+              placeholder="Tune Up, Overhaul Kaki-kaki, Overhaul CVT"></textarea>
           </div>
           <div class="form-group">
             <label for="bengkel-gambar" class="form-label">Foto Profil / Logo Bengkel (Opsional)</label>
@@ -276,7 +290,8 @@
         <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 18px;">
           <div class="form-group">
             <label for="berita-judul" class="form-label">Judul Berita *</label>
-            <input type="text" id="berita-judul" class="form-input" placeholder="Contoh: Cara Menggunakan Total Cost of Ownership Calculator">
+            <input type="text" id="berita-judul" class="form-input"
+              placeholder="Contoh: Cara Menggunakan Total Cost of Ownership Calculator">
           </div>
           <div class="grid-2" style="gap: 12px;">
             <div class="form-group">
@@ -290,11 +305,13 @@
           </div>
           <div class="form-group">
             <label for="berita-ringkasan" class="form-label">Ringkasan (Tampil di Kartu Berita)</label>
-            <textarea id="berita-ringkasan" class="form-textarea" style="min-height: 76px;" placeholder="Ringkasan satu atau dua kalimat (otomatis dibuat jika dikosongkan)..."></textarea>
+            <textarea id="berita-ringkasan" class="form-textarea" style="min-height: 76px;"
+              placeholder="Ringkasan satu atau dua kalimat (otomatis dibuat jika dikosongkan)..."></textarea>
           </div>
 
           <div class="form-group">
-            <label for="berita-editor" class="form-label">Isi Berita &amp; Artikel * (Format Teks, Daftar, Tautan, Gambar &amp; Tempel dari Word / Docs)</label>
+            <label for="berita-editor" class="form-label">Isi Berita &amp; Artikel * (Format Teks, Daftar, Tautan,
+              Gambar &amp; Tempel dari Word / Docs)</label>
             <div class="rte-shell">
               <div class="rte-toolbar" role="toolbar" aria-label="Alat pemformatan artikel">
                 <div class="rte-group">
@@ -307,49 +324,109 @@
                 </div>
 
                 <div class="rte-group">
-                  <button type="button" class="rte-btn" data-rte-cmd="bold" title="Tebal (Ctrl+B)" aria-label="Tebal"><strong>B</strong></button>
-                  <button type="button" class="rte-btn" data-rte-cmd="italic" title="Miring (Ctrl+I)" aria-label="Miring"><em>I</em></button>
-                  <button type="button" class="rte-btn" data-rte-cmd="underline" title="Garis Bawah (Ctrl+U)" aria-label="Garis Bawah"><u>U</u></button>
+                  <button type="button" class="rte-btn" data-rte-cmd="bold" title="Tebal (Ctrl+B)"
+                    aria-label="Tebal"><strong>B</strong></button>
+                  <button type="button" class="rte-btn" data-rte-cmd="italic" title="Miring (Ctrl+I)"
+                    aria-label="Miring"><em>I</em></button>
+                  <button type="button" class="rte-btn" data-rte-cmd="underline" title="Garis Bawah (Ctrl+U)"
+                    aria-label="Garis Bawah"><u>U</u></button>
                 </div>
 
                 <div class="rte-group">
-                  <button type="button" class="rte-btn" data-rte-cmd="insertUnorderedList" title="Daftar Poin" aria-label="Daftar poin">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1.2" fill="currentColor"></circle><circle cx="4" cy="12" r="1.2" fill="currentColor"></circle><circle cx="4" cy="18" r="1.2" fill="currentColor"></circle></svg>
+                  <button type="button" class="rte-btn" data-rte-cmd="insertUnorderedList" title="Daftar Poin"
+                    aria-label="Daftar poin">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="9" y1="6" x2="20" y2="6"></line>
+                      <line x1="9" y1="12" x2="20" y2="12"></line>
+                      <line x1="9" y1="18" x2="20" y2="18"></line>
+                      <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+                      <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+                      <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+                    </svg>
                   </button>
-                  <button type="button" class="rte-btn" data-rte-cmd="insertOrderedList" title="Daftar Nomor (1, 2, 3)" aria-label="Daftar bernomor">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+                  <button type="button" class="rte-btn" data-rte-cmd="insertOrderedList" title="Daftar Nomor (1, 2, 3)"
+                    aria-label="Daftar bernomor">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="10" y1="6" x2="21" y2="6"></line>
+                      <line x1="10" y1="12" x2="21" y2="12"></line>
+                      <line x1="10" y1="18" x2="21" y2="18"></line>
+                      <path d="M4 6h1v4"></path>
+                      <path d="M4 10h2"></path>
+                      <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path>
+                    </svg>
                   </button>
                 </div>
 
                 <div class="rte-group">
-                  <button type="button" class="rte-btn" data-rte-cmd="justifyLeft" title="Rata Kiri" aria-label="Rata kiri">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg>
+                  <button type="button" class="rte-btn" data-rte-cmd="justifyLeft" title="Rata Kiri"
+                    aria-label="Rata kiri">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" aria-hidden="true">
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <line x1="3" y1="12" x2="15" y2="12"></line>
+                      <line x1="3" y1="18" x2="18" y2="18"></line>
+                    </svg>
                   </button>
-                  <button type="button" class="rte-btn" data-rte-cmd="justifyCenter" title="Rata Tengah" aria-label="Rata tengah">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+                  <button type="button" class="rte-btn" data-rte-cmd="justifyCenter" title="Rata Tengah"
+                    aria-label="Rata tengah">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" aria-hidden="true">
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <line x1="6" y1="12" x2="18" y2="12"></line>
+                      <line x1="4" y1="18" x2="20" y2="18"></line>
+                    </svg>
                   </button>
-                  <button type="button" class="rte-btn" data-rte-cmd="justifyFull" title="Rata Kiri-Kanan" aria-label="Rata kiri kanan">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                  <button type="button" class="rte-btn" data-rte-cmd="justifyFull" title="Rata Kiri-Kanan"
+                    aria-label="Rata kiri kanan">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" aria-hidden="true">
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <line x1="3" y1="12" x2="21" y2="12"></line>
+                      <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
                   </button>
                 </div>
 
                 <div class="rte-group">
-                  <button type="button" id="rte-btn-link" class="rte-btn" title="Sisipkan Tautan" aria-label="Sisipkan tautan">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  <button type="button" id="rte-btn-link" class="rte-btn" title="Sisipkan Tautan"
+                    aria-label="Sisipkan tautan">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
                     <span>Tautan</span>
                   </button>
-                  <button type="button" id="rte-btn-image" class="rte-btn" title="Sisipkan Gambar di Dalam Artikel" aria-label="Sisipkan gambar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <button type="button" id="rte-btn-image" class="rte-btn" title="Sisipkan Gambar di Dalam Artikel"
+                    aria-label="Sisipkan gambar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
                     <span>Gambar</span>
                   </button>
-                  <button type="button" id="rte-btn-table" class="rte-btn" title="Sisipkan atau Edit Tabel" aria-label="Sisipkan tabel">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="4" x2="9" y2="20"></line><line x1="15" y1="4" x2="15" y2="20"></line></svg>
+                  <button type="button" id="rte-btn-table" class="rte-btn" title="Sisipkan atau Edit Tabel"
+                    aria-label="Sisipkan tabel">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                      <line x1="3" y1="15" x2="21" y2="15"></line>
+                      <line x1="9" y1="4" x2="9" y2="20"></line>
+                      <line x1="15" y1="4" x2="15" y2="20"></line>
+                    </svg>
                     <span>Tabel</span>
                   </button>
-                  <button type="button" id="rte-btn-clear" class="rte-btn" title="Hapus Format Teks Terpilih" aria-label="Bersihkan format">Tx</button>
+                  <button type="button" id="rte-btn-clear" class="rte-btn" title="Hapus Format Teks Terpilih"
+                    aria-label="Bersihkan format">Tx</button>
                 </div>
 
-                <button type="button" id="rte-btn-preview" class="rte-btn rte-btn-preview" aria-pressed="false">Pratinjau</button>
+                <button type="button" id="rte-btn-preview" class="rte-btn rte-btn-preview"
+                  aria-pressed="false">Pratinjau</button>
               </div>
 
               <!-- Popover Tautan -->
@@ -369,10 +446,12 @@
               <div id="rte-image-popover" class="rte-popover" hidden>
                 <div class="rte-popover-row">
                   <input type="file" id="rte-image-file" class="form-input" accept="image/*" style="padding-top: 6px;">
-                  <input type="url" id="rte-image-url" class="form-input" placeholder="Atau tempel URL gambar (https://...)">
+                  <input type="url" id="rte-image-url" class="form-input"
+                    placeholder="Atau tempel URL gambar (https://...)">
                 </div>
                 <div class="rte-popover-row">
-                  <input type="text" id="rte-image-alt" class="form-input" placeholder="Keterangan / Alt gambar (opsional)">
+                  <input type="text" id="rte-image-alt" class="form-input"
+                    placeholder="Keterangan / Alt gambar (opsional)">
                   <select id="rte-image-align" class="form-select" aria-label="Posisi gambar">
                     <option value="rm-img-center">Rata Tengah</option>
                     <option value="rm-img-full">Lebar Penuh</option>
@@ -390,11 +469,13 @@
                 <div class="rte-popover-row">
                   <label class="rte-table-field" for="rte-table-rows">
                     <span>Baris</span>
-                    <input type="number" id="rte-table-rows" class="form-input" value="3" min="1" max="20" data-no-preview="1">
+                    <input type="number" id="rte-table-rows" class="form-input" value="3" min="1" max="20"
+                      data-no-preview="1">
                   </label>
                   <label class="rte-table-field" for="rte-table-cols">
                     <span>Kolom</span>
-                    <input type="number" id="rte-table-cols" class="form-input" value="3" min="1" max="10" data-no-preview="1">
+                    <input type="number" id="rte-table-cols" class="form-input" value="3" min="1" max="10"
+                      data-no-preview="1">
                   </label>
                   <label class="rte-checkbox-label" for="rte-table-header">
                     <input type="checkbox" id="rte-table-header" checked>
@@ -406,7 +487,8 @@
                   <button type="button" id="rte-table-close" class="btn btn-secondary btn-sm">Tutup</button>
                 </div>
                 <div id="rte-table-edit-actions" class="rte-table-edit-bar" hidden>
-                  <span style="font-size: 0.75rem; font-weight: 800; color: #162447; margin-right: 4px;">Edit Tabel Aktif:</span>
+                  <span style="font-size: 0.75rem; font-weight: 800; color: #162447; margin-right: 4px;">Edit Tabel
+                    Aktif:</span>
                   <button type="button" class="btn btn-secondary btn-sm" data-rte-table-op="add-row">+ Baris</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-rte-table-op="add-col">+ Kolom</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-rte-table-op="del-row">- Baris</button>
@@ -415,7 +497,10 @@
                 </div>
               </div>
 
-              <div id="berita-editor" class="rte-editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi artikel berita" data-placeholder="Tulis isi artikel di sini, atau langsung tempel (Ctrl+V) dari Microsoft Word / Google Docs beserta judul, daftar bernomor, tabel, tautan, dan gambar..."></div>
+              <div id="berita-editor" class="rte-editor-surface" contenteditable="true" role="textbox"
+                aria-multiline="true" aria-label="Isi artikel berita"
+                data-placeholder="Tulis isi artikel di sini, atau langsung tempel (Ctrl+V) dari Microsoft Word / Google Docs beserta judul, daftar bernomor, tabel, tautan, dan gambar...">
+              </div>
               <div id="berita-preview-pane" class="rte-preview-surface" hidden></div>
 
               <div class="rte-status-row">
@@ -447,7 +532,8 @@
         <div>
           <h2 class="judul-seksi">Permintaan Konsultasi &amp; Pencarian Kendaraan</h2>
           <p style="font-size: 0.875rem; color: #64748b; margin-top: 4px;">
-            Data pengunjung yang mengisi formulir di halaman Beranda tersimpan ke tabel <code>consultations</code> Supabase.
+            Data pengunjung yang mengisi formulir di halaman Beranda tersimpan ke tabel <code>consultations</code>
+            Supabase.
           </p>
         </div>
         <button type="button" id="btn-muat-ulang-admin" class="btn btn-secondary btn-sm">Muat Ulang Data</button>
@@ -467,14 +553,17 @@
       <div id="supabase-schema-status" class="grid-4" style="margin-top: 16px; gap: 12px;"></div>
 
       <details style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-        <summary style="font-weight: 800; color: #162447; cursor: pointer;">Lihat &amp; Salin Skema SQL Lengkap Arsitektur Supabase Ravenmille</summary>
+        <summary style="font-weight: 800; color: #162447; cursor: pointer;">Lihat &amp; Salin Skema SQL Lengkap
+          Arsitektur Supabase Ravenmille</summary>
         <p style="margin-top: 10px; font-size: 0.875rem; color: #475569; line-height: 1.6;">
-          Salin skrip SQL di bawah dan jalankan pada <strong>SQL Editor</strong> di dashboard Supabase Anda untuk membuat seluruh tabel, kebijakan akses (RLS), serta kolom foto profil yang terhubung dengan kode aplikasi ini:
+          Salin skrip SQL di bawah dan jalankan pada <strong>SQL Editor</strong> di dashboard Supabase Anda untuk
+          membuat seluruh tabel, kebijakan akses (RLS), serta kolom foto profil yang terhubung dengan kode aplikasi ini:
         </p>
         <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
           <button type="button" id="btn-salin-sql-supabase" class="btn btn-accent btn-sm">Salin Skema SQL</button>
         </div>
-        <pre id="supabase-sql-schema" style="margin-top: 10px; padding: 14px; background: #162447; color: #f8fafc; border-radius: 10px; overflow-x: auto; font-size: 0.78rem; line-height: 1.55;">-- =========================================================
+        <pre id="supabase-sql-schema"
+          style="margin-top: 10px; padding: 14px; background: #162447; color: #f8fafc; border-radius: 10px; overflow-x: auto; font-size: 0.78rem; line-height: 1.55;">-- =========================================================
 -- Ravenmille – Skema Database & Storage Supabase Lengkap
 -- =========================================================
 create extension if not exists "pgcrypto";

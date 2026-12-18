@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kalkulator TCO Mobil – Biaya Kepemilikan | Ravenmille</title>
-  <meta name="description" content="Hitung Total Cost of Ownership (TCO) mobil baru dan bekas di Indonesia: depresiasi, BBM, servis berkala, pajak PKB, asuransi, serta cicilan kredit.">
+  <meta name="description"
+    content="Hitung Total Cost of Ownership (TCO) mobil baru dan bekas di Indonesia: depresiasi, BBM, servis berkala, pajak PKB, asuransi, serta cicilan kredit.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ravenmille.my.id/kalkulator-tco.html">
   <meta property="og:type" content="website">
@@ -13,16 +14,21 @@
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://ravenmille.my.id/kalkulator-tco.html">
   <meta property="og:title" content="Kalkulator TCO Mobil – Biaya Kepemilikan | Ravenmille">
-  <meta property="og:description" content="Simulasi lengkap biaya kepemilikan kendaraan 1, 3, dan 5 tahun lengkap dengan grafik komposisi dan ekspor laporan PDF atau CSV.">
+  <meta property="og:description"
+    content="Simulasi lengkap biaya kepemilikan kendaraan 1, 3, dan 5 tahun lengkap dengan grafik komposisi dan ekspor laporan PDF atau CSV.">
   <meta property="og:image" content="https://ravenmille.my.id/images/ilustrasi-kalkulator-tco.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kalkulator TCO Mobil – Biaya Kepemilikan | Ravenmille">
-  <meta name="twitter:description" content="Simulasi lengkap biaya kepemilikan kendaraan 1, 3, dan 5 tahun lengkap dengan grafik komposisi dan ekspor laporan PDF atau CSV.">
+  <meta name="twitter:description"
+    content="Simulasi lengkap biaya kepemilikan kendaraan 1, 3, dan 5 tahun lengkap dengan grafik komposisi dan ekspor laporan PDF atau CSV.">
   <meta name="twitter:image" content="https://ravenmille.my.id/images/ilustrasi-kalkulator-tco.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/png"
+    href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
   <link rel="stylesheet" href="css/ravenmille-styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="application/ld+json">
@@ -48,7 +54,8 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a href="index.html" class="brand-wordmark" aria-label="Ravenmille">
-        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille"
+          class="brand-logo-img">
       </a>
 
       <nav class="nav-utama" aria-label="Navigasi utama">
@@ -62,8 +69,10 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false"
+          aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -101,13 +110,15 @@
       <span class="meta-kicker">Langkah 1 dari 3</span>
       <h1 class="judul-halaman" style="margin-top: 6px;">Kalkulator Total Cost of Ownership (TCO)</h1>
       <p class="teks-pengantar" style="margin-top: 10px;">
-        Pilih salah satu kendaraan populer dari katalog untuk memuat estimasi harga dan konsumsi bahan bakarnya, atau pilih opsi input manual untuk memasukkan kendaraan pilihan Anda sendiri.
+        Pilih salah satu kendaraan populer dari katalog untuk memuat estimasi harga dan konsumsi bahan bakarnya, atau
+        pilih opsi input manual untuk memasukkan kendaraan pilihan Anda sendiri.
       </p>
 
       <div class="katalog-rail-toolbar">
         <div class="katalog-rail-search-wrap">
           <label for="cari-kendaraan-katalog" class="sr-only">Cari model kendaraan di katalog</label>
-          <input type="search" id="cari-kendaraan-katalog" class="form-input" placeholder="Cari model atau merek kendaraan...">
+          <input type="search" id="cari-kendaraan-katalog" class="form-input"
+            placeholder="Cari model atau merek kendaraan...">
         </div>
         <div class="katalog-rail-nav">
           <button type="button" id="rail-btn-prev" aria-label="Geser katalog ke kiri">‹</button>
@@ -118,7 +129,8 @@
       <div id="katalog-kendaraan-rail" class="katalog-kendaraan-rail"></div>
 
       <div class="status-banner is-info" style="margin-top: 12px;">
-        <strong>Panduan:</strong> Setelah memilih unit, Anda dapat menyesuaikan harga transaksi aktual, metode pembayaran tunai atau kredit, serta jarak tempuh tahunan pada Langkah 2.
+        <strong>Panduan:</strong> Setelah memilih unit, Anda dapat menyesuaikan harga transaksi aktual, metode
+        pembayaran tunai atau kredit, serta jarak tempuh tahunan pada Langkah 2.
       </div>
     </section>
 
@@ -132,10 +144,12 @@
             Sesuaikan skema pembelian, konsumsi bahan bakar, dan estimasi beban tahunan kendaraan Anda.
           </p>
         </div>
-        <button type="button" id="btn-estimasi-otomatis" class="btn btn-secondary btn-sm">Hitung Otomatis Pajak &amp; Asuransi</button>
+        <button type="button" id="btn-estimasi-otomatis" class="btn btn-secondary btn-sm">Hitung Otomatis Pajak &amp;
+          Asuransi</button>
       </div>
 
-      <div class="kartu-sekunder" style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+      <div class="kartu-sekunder"
+        style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
         <span style="font-size: 0.85rem; font-weight: 800; color: #162447;">Periode Proyeksi Kepemilikan</span>
         <div class="segmented-control mobile-full-segmented">
           <button type="button" class="segmented-btn tombol-periode-tco" data-period="1">1 Tahun</button>
@@ -151,7 +165,8 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="input-harga-beli">Harga Beli Kendaraan (Rp)</label>
-          <input type="number" id="input-harga-beli" class="form-input" placeholder="Contoh: 250000000" min="0" step="1000000">
+          <input type="number" id="input-harga-beli" class="form-input" placeholder="Contoh: 250000000" min="0"
+            step="1000000">
         </div>
         <div class="form-group">
           <label class="form-label" for="input-metode-bayar">Metode Pembayaran</label>
@@ -170,7 +185,8 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="input-efisiensi-bbm">Konsumsi BBM (km/liter)</label>
-          <input type="number" id="input-efisiensi-bbm" class="form-input" placeholder="Contoh: 12.5" min="1" step="0.1">
+          <input type="number" id="input-efisiensi-bbm" class="form-input" placeholder="Contoh: 12.5" min="1"
+            step="0.1">
         </div>
         <div class="form-group">
           <label class="form-label" for="input-harga-bbm">Harga Bahan Bakar / Liter (Rp)</label>
@@ -182,11 +198,13 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="input-biaya-servis">Estimasi Servis Rutin / Tahun (Rp)</label>
-          <input type="number" id="input-biaya-servis" class="form-input" placeholder="Contoh: 3500000" min="0" step="100000">
+          <input type="number" id="input-biaya-servis" class="form-input" placeholder="Contoh: 3500000" min="0"
+            step="100000">
         </div>
         <div class="form-group">
           <label class="form-label" for="input-premi-asuransi">Premi Asuransi / Tahun (Rp)</label>
-          <input type="number" id="input-premi-asuransi" class="form-input" placeholder="Contoh: 4800000" min="0" step="100000">
+          <input type="number" id="input-premi-asuransi" class="form-input" placeholder="Contoh: 4800000" min="0"
+            step="100000">
         </div>
       </form>
 
@@ -196,13 +214,18 @@
           <div>
             <h3 class="tax-calculator-title">Pajak Kendaraan Tahunan (PKB + Opsen)</h3>
             <p class="tax-calculator-subtitle">
-              Pilih provinsi untuk menghitung PKB pokok dan Opsen 66% otomatis (DKI Jakarta bebas opsen), atau isi angka sendiri sesuai STNK mobil bekas.
+              Pilih provinsi untuk menghitung PKB pokok dan Opsen 66% otomatis (DKI Jakarta bebas opsen), atau isi angka
+              sendiri sesuai STNK mobil bekas.
             </p>
           </div>
-          <div class="segmented-control mobile-full-segmented" role="group" aria-label="Metode perhitungan pajak kendaraan">
-            <button type="button" class="segmented-btn tombol-mode-pajak is-active" data-tax-mode="auto">Perkiraan Provinsi</button>
-            <button type="button" class="segmented-btn tombol-mode-pajak" data-tax-mode="manual_pokok">Isi PKB Pokok</button>
-            <button type="button" class="segmented-btn tombol-mode-pajak" data-tax-mode="manual_total">Isi Total STNK</button>
+          <div class="segmented-control mobile-full-segmented" role="group"
+            aria-label="Metode perhitungan pajak kendaraan">
+            <button type="button" class="segmented-btn tombol-mode-pajak is-active" data-tax-mode="auto">Perkiraan
+              Provinsi</button>
+            <button type="button" class="segmented-btn tombol-mode-pajak" data-tax-mode="manual_pokok">Isi PKB
+              Pokok</button>
+            <button type="button" class="segmented-btn tombol-mode-pajak" data-tax-mode="manual_total">Isi Total
+              STNK</button>
           </div>
         </div>
 
@@ -223,24 +246,30 @@
               <option value="kalimantan_timur">Kalimantan Timur (Tarif 0,80% + Opsen 66%)</option>
               <option value="lainnya_non_dki">Provinsi Lainnya (Non-DKI · Opsen 66%)</option>
             </select>
-            <span id="pajak-provinsi-info" class="tax-note-text">Tarif PKB ~1,05% × Nilai Jual · Opsen PKB 66% otomatis ditambahkan.</span>
+            <span id="pajak-provinsi-info" class="tax-note-text">Tarif PKB ~1,05% × Nilai Jual · Opsen PKB 66% otomatis
+              ditambahkan.</span>
           </div>
 
           <div class="form-group" id="kolom-njkb-pajak">
             <label class="form-label" for="input-njkb-pajak">Nilai Jual Kendaraan / NJKB (Rp)</label>
-            <input type="number" id="input-njkb-pajak" class="form-input" placeholder="Otomatis ~75% dari harga beli" min="0" step="1000000">
-            <span class="tax-note-text">Diperkirakan ~75% dari harga beli kendaraan (dapat diubah sesuai NJKB Samsat).</span>
+            <input type="number" id="input-njkb-pajak" class="form-input" placeholder="Otomatis ~75% dari harga beli"
+              min="0" step="1000000">
+            <span class="tax-note-text">Diperkirakan ~75% dari harga beli kendaraan (dapat diubah sesuai NJKB
+              Samsat).</span>
           </div>
 
           <div class="form-group" id="kolom-input-pajak-manual" hidden>
             <label class="form-label" id="label-input-pajak-pkb" for="input-pajak-pkb">PKB Pokok Tahunan (Rp)</label>
-            <input type="number" id="input-pajak-pkb" class="form-input" placeholder="Contoh: 2100000" min="0" step="50000">
-            <span id="hint-input-pajak-pkb" class="tax-note-text">Masukkan nominal PKB pokok dari STNK; opsen 66% otomatis dihitung (0% untuk DKI).</span>
+            <input type="number" id="input-pajak-pkb" class="form-input" placeholder="Contoh: 2100000" min="0"
+              step="50000">
+            <span id="hint-input-pajak-pkb" class="tax-note-text">Masukkan nominal PKB pokok dari STNK; opsen 66%
+              otomatis dihitung (0% untuk DKI).</span>
           </div>
         </div>
 
         <div id="pajak-total-stnk-banner" class="status-banner is-info" hidden>
-          Mode <strong>Total Pajak STNK</strong> aktif: angka yang Anda masukkan dipakai langsung sebagai total pajak tahunan tanpa penambahan opsen lagi (paling akurat untuk mobil bekas).
+          Mode <strong>Total Pajak STNK</strong> aktif: angka yang Anda masukkan dipakai langsung sebagai total pajak
+          tahunan tanpa penambahan opsen lagi (paling akurat untuk mobil bekas).
         </div>
 
         <div class="tax-breakdown-grid" aria-live="polite">
@@ -264,7 +293,8 @@
 
       <div id="kalkulator-form-error" class="status-banner is-danger" style="margin-top: 16px;" hidden></div>
 
-      <div class="mobile-stack-actions" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
+      <div class="mobile-stack-actions"
+        style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
         <button type="button" class="btn btn-secondary" data-go-step="1">← Ganti Kendaraan</button>
         <button type="button" id="btn-analisis-tco" class="btn btn-accent">Hitung &amp; Tampilkan Laporan →</button>
       </div>
@@ -285,7 +315,8 @@
         <p id="laporan-subjudul" style="margin-top: 6px; color: #334155;"></p>
         <div id="laporan-ringkasan-param" class="meta-row tabular-nums" style="margin-top: 10px;"></div>
 
-        <div class="no-print" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;">
+        <div class="no-print"
+          style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;">
           <div class="mobile-stack-actions" style="display: flex; flex-wrap: wrap; gap: 8px;">
             <button type="button" class="btn btn-secondary btn-sm" data-go-step="2">← Ubah Parameter</button>
             <button type="button" class="btn btn-secondary btn-sm" data-go-step="1">Pilih Mobil Lain</button>
@@ -306,7 +337,8 @@
           <div class="laporan-kpi-hero">
             <small>Total Cost of Ownership · <span id="kpi-periode"></span></small>
             <strong id="kpi-total-tco" class="tabular-nums"></strong>
-            <p>Akumulasi biaya riil kepemilikan: depresiasi aset, bunga kredit, pajak PKB, asuransi, bahan bakar, dan servis.</p>
+            <p>Akumulasi biaya riil kepemilikan: depresiasi aset, bunga kredit, pajak PKB, asuransi, bahan bakar, dan
+              servis.</p>
             <div class="laporan-kpi-hero-foot">
               <span>Porsi Penyusutan Nilai</span>
               <span id="kpi-rasio-depresiasi" class="tabular-nums"></span>
@@ -336,7 +368,8 @@
       <div class="grid-2">
         <div class="kartu-utama">
           <h3 class="judul-seksi" style="font-size: 1.15rem;">Komposisi Beban Biaya</h3>
-          <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Proporsi pengeluaran selama periode proyeksi</p>
+          <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Proporsi pengeluaran selama periode proyeksi
+          </p>
           <div class="komposisi-chart-wrap">
             <div id="grafik-donut-komposisi" class="komposisi-donut-box"></div>
             <div id="legenda-komposisi" class="komposisi-legenda"></div>
@@ -345,7 +378,8 @@
 
         <div class="kartu-utama">
           <h3 class="judul-seksi" style="font-size: 1.15rem;">Tren Beban Tahunan</h3>
-          <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Rincian akumulasi biaya setiap tahun kepemilikan</p>
+          <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Rincian akumulasi biaya setiap tahun
+            kepemilikan</p>
           <div id="grafik-batang-tahunan" class="grafik-batang-box" style="margin-top: 12px;"></div>
           <div id="legenda-batang" class="legenda-batang"></div>
         </div>
@@ -365,7 +399,8 @@
           <div class="kartu-sekunder">
             <strong style="font-size: 0.85rem; color: #162447;">Pajak (PKB + Opsen) &amp; Asuransi</strong>
             <p style="font-size: 0.82rem; color: #475569; margin-top: 6px; line-height: 1.55;">
-              PKB pokok dihitung dari tarif provinsi × NJKB ditambah Opsen PKB 66% otomatis untuk luar DKI Jakarta (DKI Jakarta bebas opsen), atau memakai nominal STNK secara langsung.
+              PKB pokok dihitung dari tarif provinsi × NJKB ditambah Opsen PKB 66% otomatis untuk luar DKI Jakarta (DKI
+              Jakarta bebas opsen), atau memakai nominal STNK secara langsung.
             </p>
           </div>
           <div class="kartu-sekunder">
@@ -377,7 +412,8 @@
           <div class="kartu-sekunder">
             <strong style="font-size: 0.85rem; color: #162447;">Pembiayaan &amp; Energi</strong>
             <p style="font-size: 0.82rem; color: #475569; margin-top: 6px; line-height: 1.55;">
-              Bunga kredit dihitung flat per tahun dari pokok pinjaman setelah DP. Hasil merupakan simulasi perencanaan, bukan penawaran leasing.
+              Bunga kredit dihitung flat per tahun dari pokok pinjaman setelah DP. Hasil merupakan simulasi perencanaan,
+              bukan penawaran leasing.
             </p>
           </div>
         </div>
@@ -390,10 +426,12 @@
       <div class="footer-grid">
         <div class="footer-brand-col">
           <div class="brand-wordmark brand-logo-plate">
-            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png"
+              alt="Ravenmille" class="brand-logo-img">
           </div>
           <p class="footer-desc">
-            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas sebelum Anda membeli.
+            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas
+            sebelum Anda membeli.
           </p>
         </div>
 
@@ -410,7 +448,8 @@
           <p class="footer-heading">Hubungi Kami</p>
           <ul class="footer-links">
             <li>
-              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
+              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+                target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
             </li>
             <li>
               <a href="mailto:support@ravenmille.com" class="footer-link">Kirim Email →</a>
@@ -421,7 +460,8 @@
 
       <div class="footer-bottom">
         <p>© 2026 Ravenmille Indonesia. Independent Automotive Financial &amp; Risk Intelligence.</p>
-        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke atas ↑</button>
+        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke
+          atas ↑</button>
       </div>
     </div>
   </footer>

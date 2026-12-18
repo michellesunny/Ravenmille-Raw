@@ -5,14 +5,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hasil Analisis Komparasi TCO Kendaraan | Ravenmille</title>
-  <meta name="description" content="Matriks perbandingan finansial Total Cost of Ownership dua kandidat mobil: selisih pengeluaran bulanan, efisiensi BBM, depresiasi, dan biaya per km.">
+  <meta name="description"
+    content="Matriks perbandingan finansial Total Cost of Ownership dua kandidat mobil: selisih pengeluaran bulanan, efisiensi BBM, depresiasi, dan biaya per km.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://ravenmille.my.id/komparasi-kendaraan.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/png"
+    href="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png">
   <link rel="stylesheet" href="css/ravenmille-styles.css">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -20,7 +24,8 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a href="index.html" class="brand-wordmark" aria-label="Ravenmille">
-        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+        <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille"
+          class="brand-logo-img">
       </a>
 
       <nav class="nav-utama" aria-label="Navigasi utama">
@@ -34,8 +39,10 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false"
+          aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -53,14 +60,17 @@
     <!-- Smart Verdict Banner -->
     <section class="kartu-gelap">
       <span class="meta-kicker">Ravenmille Smart Verdict</span>
-      <h1 id="hasil-verdict-judul" class="judul-halaman tabular-nums" style="color: #ffffff; margin-top: 8px;">Memuat Hasil Komparasi...</h1>
-      <p id="hasil-verdict-deskripsi" class="tabular-nums" style="color: #cbd5e1; margin-top: 10px; max-width: 72ch; line-height: 1.65;"></p>
+      <h1 id="hasil-verdict-judul" class="judul-halaman tabular-nums" style="color: #ffffff; margin-top: 8px;">Memuat
+        Hasil Komparasi...</h1>
+      <p id="hasil-verdict-deskripsi" class="tabular-nums"
+        style="color: #cbd5e1; margin-top: 10px; max-width: 72ch; line-height: 1.65;"></p>
 
       <div id="hasil-komparasi-empty-cta" class="no-print" style="margin-top: 18px;" hidden>
         <a href="komparasi-kendaraan.html" class="btn btn-accent">Mulai Komparasi →</a>
       </div>
 
-      <div id="hasil-komparasi-controls" class="no-print" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+      <div id="hasil-komparasi-controls" class="no-print"
+        style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
         <div class="segmented-control mobile-full-segmented">
           <button type="button" class="segmented-btn tombol-periode-hasil" data-period="1">1 Tahun</button>
           <button type="button" class="segmented-btn tombol-periode-hasil is-active" data-period="3">3 Tahun</button>
@@ -76,57 +86,63 @@
     </section>
 
     <div id="hasil-komparasi-details" style="display: flex; flex-direction: column; gap: 24px;">
-    <!-- 3 Kartu Insight Utama -->
-    <section class="grid-3">
-      <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
-        <span class="meta-kicker" style="color: #64748b;">Penghematan Bulanan</span>
-        <strong id="kartu-hemat-bulanan" class="tabular-nums insight-metric-val" style="color: #047857;">Rp 0 / bln</strong>
-        <p id="kartu-hemat-bulanan-desc" style="font-size: 0.875rem; color: #475569;"></p>
-      </div>
-
-      <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
-        <span class="meta-kicker" style="color: #64748b;">Selisih Biaya Energi / Tahun</span>
-        <strong id="kartu-hemat-bbm" class="tabular-nums insight-metric-val" style="color: #162447;">Rp 0 / thn</strong>
-        <p id="kartu-hemat-bbm-desc" style="font-size: 0.875rem; color: #475569;"></p>
-      </div>
-
-      <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
-        <span class="meta-kicker" style="color: #64748b;">Selisih Depresiasi Nilai</span>
-        <strong id="kartu-selisih-depresiasi" class="tabular-nums insight-metric-val" style="color: #1d4ed8;">Rp 0</strong>
-        <p id="kartu-selisih-depresiasi-desc" style="font-size: 0.875rem; color: #475569;"></p>
-      </div>
-    </section>
-
-    <!-- Grafik Bar Perbandingan Total TCO -->
-    <section class="kartu-utama">
-      <h2 class="judul-seksi" style="font-size: 1.15rem;">Perbandingan Visual Total Cost of Ownership</h2>
-      <div id="grafik-perbandingan-tco" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;"></div>
-    </section>
-
-    <!-- Matriks Perbandingan Lengkap -->
-    <section class="kartu-utama">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
-        <div>
-          <span class="meta-kicker">Head-to-Head Matrix</span>
-          <h2 class="judul-seksi" style="margin-top: 4px;">Matriks Perbandingan Finansial Terperinci</h2>
+      <!-- 3 Kartu Insight Utama -->
+      <section class="grid-3">
+        <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="meta-kicker" style="color: #64748b;">Penghematan Bulanan</span>
+          <strong id="kartu-hemat-bulanan" class="tabular-nums insight-metric-val" style="color: #047857;">Rp 0 /
+            bln</strong>
+          <p id="kartu-hemat-bulanan-desc" style="font-size: 0.875rem; color: #475569;"></p>
         </div>
-        <span id="badge-durasi-matriks" class="meta-row" style="font-weight: 800; color: #162447;">Durasi Proyeksi: 3 Tahun</span>
-      </div>
 
-      <div class="table-scroll" style="margin-top: 16px;">
-        <table class="data-table komparasi-matrix-table">
-          <thead>
-            <tr>
-              <th>Komponen Finansial</th>
-              <th id="th-kandidat-1">Kandidat 1</th>
-              <th id="th-kandidat-2">Kandidat 2</th>
-              <th>Selisih</th>
-            </tr>
-          </thead>
-          <tbody id="tabel-matriks-komparasi"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="meta-kicker" style="color: #64748b;">Selisih Biaya Energi / Tahun</span>
+          <strong id="kartu-hemat-bbm" class="tabular-nums insight-metric-val" style="color: #162447;">Rp 0 /
+            thn</strong>
+          <p id="kartu-hemat-bbm-desc" style="font-size: 0.875rem; color: #475569;"></p>
+        </div>
+
+        <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="meta-kicker" style="color: #64748b;">Selisih Depresiasi Nilai</span>
+          <strong id="kartu-selisih-depresiasi" class="tabular-nums insight-metric-val" style="color: #1d4ed8;">Rp
+            0</strong>
+          <p id="kartu-selisih-depresiasi-desc" style="font-size: 0.875rem; color: #475569;"></p>
+        </div>
+      </section>
+
+      <!-- Grafik Bar Perbandingan Total TCO -->
+      <section class="kartu-utama">
+        <h2 class="judul-seksi" style="font-size: 1.15rem;">Perbandingan Visual Total Cost of Ownership</h2>
+        <div id="grafik-perbandingan-tco" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+        </div>
+      </section>
+
+      <!-- Matriks Perbandingan Lengkap -->
+      <section class="kartu-utama">
+        <div
+          style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
+          <div>
+            <span class="meta-kicker">Head-to-Head Matrix</span>
+            <h2 class="judul-seksi" style="margin-top: 4px;">Matriks Perbandingan Finansial Terperinci</h2>
+          </div>
+          <span id="badge-durasi-matriks" class="meta-row" style="font-weight: 800; color: #162447;">Durasi Proyeksi: 3
+            Tahun</span>
+        </div>
+
+        <div class="table-scroll" style="margin-top: 16px;">
+          <table class="data-table komparasi-matrix-table">
+            <thead>
+              <tr>
+                <th>Komponen Finansial</th>
+                <th id="th-kandidat-1">Kandidat 1</th>
+                <th id="th-kandidat-2">Kandidat 2</th>
+                <th>Selisih</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-matriks-komparasi"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -135,10 +151,12 @@
       <div class="footer-grid">
         <div class="footer-brand-col">
           <div class="brand-wordmark brand-logo-plate">
-            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Ravenmille" class="brand-logo-img">
+            <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png"
+              alt="Ravenmille" class="brand-logo-img">
           </div>
           <p class="footer-desc">
-            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas sebelum Anda membeli.
+            Platform independen untuk menghitung biaya riil kepemilikan kendaraan dan mengevaluasi risiko mobil bekas
+            sebelum Anda membeli.
           </p>
         </div>
 
@@ -155,7 +173,8 @@
           <p class="footer-heading">Hubungi Kami</p>
           <ul class="footer-links">
             <li>
-              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
+              <a href="https://www.instagram.com/ravenmille88?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+                target="_blank" rel="noopener noreferrer" class="footer-link">Kunjungi Instagram →</a>
             </li>
             <li>
               <a href="mailto:support@ravenmille.com" class="footer-link">Kirim Email →</a>
@@ -166,7 +185,8 @@
 
       <div class="footer-bottom">
         <p>© 2026 Ravenmille Indonesia. Independent Automotive Financial &amp; Risk Intelligence.</p>
-        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke atas ↑</button>
+        <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke
+          atas ↑</button>
       </div>
     </div>
   </footer>
