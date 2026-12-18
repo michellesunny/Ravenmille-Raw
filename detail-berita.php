@@ -75,10 +75,41 @@ function rm_build_seo_title(string $rawTitle, string $category = ''): string {
   return rm_truncate_words($title, $maxPart) . $suffix;
 }
 
+function rm_format_topic_display(string $val): string {
+  $clean = rm_clean_ws($val);
+  if ($clean === '') return '';
+  if ($clean === mb_strtoupper($clean, 'UTF-8')) {
+    return mb_strtoupper(mb_substr($clean, 0, 1, 'UTF-8'), 'UTF-8') . mb_strtolower(mb_substr($clean, 1, null, 'UTF-8'), 'UTF-8');
+  }
+  return $clean;
+}
+
+function rm_extract_article_topic(array $article): string {
+  foreach (['keywords', 'tags', 'tag', 'category', 'kategori'] as $key) {
+    if (!isset($article[$key])) continue;
+    $raw = $article[$key];
+    if (is_array($raw)) {
+      $items = array_slice(array_values(array_filter(array_map(fn($v) => rm_clean_ws((string)$v), $raw))), 0, 2);
+      if (count($items) > 0) return implode(', ', $items);
+    } elseif (is_string($raw)) {
+      $cleaned = rm_clean_ws($raw);
+      if ($cleaned !== '') {
+        if (strpos($cleaned, ',') !== false) {
+          $parts = array_slice(array_values(array_filter(array_map('rm_clean_ws', explode(',', $cleaned)))), 0, 2);
+          return implode(', ', $parts);
+        }
+        return $cleaned;
+      }
+    }
+  }
+  return '';
+}
+
 function rm_build_meta_description(array $article, string $plainText): string {
   $excerpt = rm_clean_ws((string)($article['excerpt'] ?? ''));
   $body = rm_clean_ws($plainText);
   $normTitle = rm_clean_ws((string)($article['title'] ?? ''));
+  $topic = rm_extract_article_topic($article);
 
   if ($normTitle !== '' && stripos($body, $normTitle) === 0) {
     $body = rm_clean_ws(mb_substr($body, mb_strlen($normTitle, 'UTF-8'), null, 'UTF-8'));
@@ -93,11 +124,15 @@ function rm_build_meta_description(array $article, string $plainText): string {
   }
 
   if ($combined === '') {
-    $combined = 'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips otomotif objektif di Ravenmille Indonesia.';
+    $combined = 'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips objektif di Ravenmille Indonesia.';
+  }
+
+  if ($topic !== '' && mb_stripos(mb_substr($combined, 0, 150, 'UTF-8'), $topic, 0, 'UTF-8') === false) {
+    $combined = rm_format_topic_display($topic) . ': ' . $combined;
   }
 
   if (mb_strlen($combined, 'UTF-8') < 120) {
-    $combined = rtrim($combined, '.!?') . '. Baca panduan lengkap dan analisis otomotif di Ravenmille Indonesia.';
+    $combined = rtrim($combined, '.!?') . '. Baca panduan lengkap di Ravenmille Indonesia.';
   }
 
   if (mb_strlen($combined, 'UTF-8') <= 160) return $combined;
@@ -419,10 +454,16 @@ if (count($related) > 0) {
 }
 
 $formattedDate = rm_format_date_id($article['created_at'] ?? null);
-$catLabel = $sectionName !== '' ? mb_strtolower($sectionName, 'UTF-8') : 'otomotif';
-$aboutIntro = $formattedDate !== ''
-  ? 'Artikel kategori ' . $catLabel . ' ini terbit pada ' . $formattedDate . '.'
-  : 'Artikel kategori ' . $catLabel . ' ini dibuat untuk calon pembeli mobil.';
+$topicLower = mb_strtolower(rm_extract_article_topic($article), 'UTF-8');
+if ($topicLower !== '') {
+  $aboutIntro = $formattedDate !== ''
+    ? 'Artikel bertopik ' . $topicLower . ' ini terbit pada ' . $formattedDate . '.'
+    : 'Artikel bertopik ' . $topicLower . ' ini dibuat untuk calon pembeli mobil.';
+} else {
+  $aboutIntro = $formattedDate !== ''
+    ? 'Artikel ini terbit pada ' . $formattedDate . '.'
+    : 'Artikel ini dibuat untuk calon pembeli mobil.';
+}
 $aboutParagraph =
   $aboutIntro . ' Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ' .
   'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' .

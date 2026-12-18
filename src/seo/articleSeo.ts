@@ -2,6 +2,10 @@ export interface NewsArticle {
   id: string;
   title: string;
   category?: string | null;
+  kategori?: string | null;
+  tags?: string | string[] | null;
+  tag?: string | null;
+  keywords?: string | string[] | null;
   excerpt?: string | null;
   content: string;
   image_url?: string | null;
@@ -119,10 +123,45 @@ export function buildSeoTitle(rawTitle: string, category?: string | null): strin
   return truncateWordBoundary(title, maxPart) + suffix;
 }
 
+function formatTopicDisplay(val: string): string {
+  const clean = cleanWhitespace(val);
+  if (!clean) return '';
+  if (clean === clean.toUpperCase()) {
+    return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+  }
+  return clean;
+}
+
+export function extractArticleTopic(article: NewsArticle): string {
+  const candidates: unknown[] = [
+    article.keywords,
+    article.tags,
+    article.tag,
+    article.category,
+    article.kategori
+  ];
+  for (const raw of candidates) {
+    if (Array.isArray(raw)) {
+      const joined = raw.map((item) => cleanWhitespace(item)).filter(Boolean).slice(0, 2).join(', ');
+      if (joined) return joined;
+    } else if (typeof raw === 'string') {
+      const cleaned = cleanWhitespace(raw);
+      if (cleaned) {
+        if (cleaned.includes(',')) {
+          return cleaned.split(',').map((s) => cleanWhitespace(s)).filter(Boolean).slice(0, 2).join(', ');
+        }
+        return cleaned;
+      }
+    }
+  }
+  return '';
+}
+
 export function buildMetaDescription(article: NewsArticle, plainText: string): string {
   const excerpt = cleanWhitespace(article.excerpt || '');
   let body = cleanWhitespace(plainText || '');
   const normTitle = cleanWhitespace(article.title || '');
+  const topic = extractArticleTopic(article);
 
   if (normTitle && body.toLowerCase().startsWith(normTitle.toLowerCase())) {
     body = cleanWhitespace(body.slice(normTitle.length));
@@ -138,11 +177,15 @@ export function buildMetaDescription(article: NewsArticle, plainText: string): s
 
   if (!combined) {
     combined =
-      'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips otomotif objektif di Ravenmille Indonesia.';
+      'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips objektif di Ravenmille Indonesia.';
+  }
+
+  if (topic && !combined.slice(0, 150).toLowerCase().includes(topic.toLowerCase())) {
+    combined = `${formatTopicDisplay(topic)}: ${combined}`;
   }
 
   if (combined.length < 120) {
-    combined = combined.replace(/[.!?]+$/, '') + '. Baca panduan lengkap dan analisis otomotif di Ravenmille Indonesia.';
+    combined = combined.replace(/[.!?]+$/, '') + '. Baca panduan lengkap di Ravenmille Indonesia.';
   }
 
   if (combined.length <= 160) return combined;
@@ -531,10 +574,17 @@ export function renderArticleIntoTemplate(
     '</article>';
 
   const relatedSectionHtml = renderRelatedSectionHtml(related);
-  const catLabel = sectionName ? sectionName.toLowerCase() : 'otomotif';
-  const aboutIntro = formattedDate
-    ? `Artikel kategori ${catLabel} ini terbit pada ${formattedDate}.`
-    : `Artikel kategori ${catLabel} ini dibuat untuk calon pembeli mobil.`;
+  const topicLower = extractArticleTopic(article).toLowerCase();
+  let aboutIntro: string;
+  if (topicLower) {
+    aboutIntro = formattedDate
+      ? `Artikel bertopik ${topicLower} ini terbit pada ${formattedDate}.`
+      : `Artikel bertopik ${topicLower} ini dibuat untuk calon pembeli mobil.`;
+  } else {
+    aboutIntro = formattedDate
+      ? `Artikel ini terbit pada ${formattedDate}.`
+      : 'Artikel ini dibuat untuk calon pembeli mobil.';
+  }
   const aboutParagraph =
     `${aboutIntro} Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ` +
     'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' +
