@@ -160,8 +160,8 @@
     var cheaper = t1 <= t2 ? v1.name : v2.name;
 
     el('komparasi-ringkasan-teks').textContent =
-      v1.name + ' vs ' + v2.name + ' · Periode ' + state.periodYears + ' Tahun · Estimasi awal: ' +
-      cheaper + ' lebih hemat sekitar ' + ui.formatIDR(diff) + '.';
+      'Anda membandingkan ' + v1.name + ' dan ' + v2.name + ' selama ' + state.periodYears + ' tahun. ' +
+      'Perkiraan awal menunjukkan ' + cheaper + ' lebih hemat sekitar ' + ui.formatIDR(diff) + '.';
   }
 
   function submitComparison() {
@@ -172,7 +172,7 @@
     var v2 = collectSlotData('kandidat2', 'Kendaraan B');
 
     if (v1.price <= 0 || v2.price <= 0) {
-      errorBanner.textContent = 'Pastikan harga beli OTR untuk kedua kandidat kendaraan lebih besar dari Rp 0.';
+      errorBanner.textContent = 'Pastikan harga beli kedua mobil lebih besar dari Rp 0.';
       errorBanner.hidden = false;
       return;
     }
