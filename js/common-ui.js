@@ -554,9 +554,9 @@
         doc.body.querySelectorAll('a[href]').forEach(function (a) {
           var href = a.getAttribute('href') || '';
           if (/^kalkulator-tco\.html/i.test(href) && /michellesunny\.github\.io/i.test(a.textContent || '')) {
-            a.textContent = 'Coba Kalkulator TCO Ravenmille';
+            a.textContent = 'Kalkulator TCO';
           } else if (/^detail-berita\.html/i.test(href) && /michellesunny\.github\.io/i.test(a.textContent || '')) {
-            a.textContent = 'Baca Artikel Terkait di Ravenmille';
+            a.textContent = 'Artikel Terkait';
           }
         });
 

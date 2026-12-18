@@ -36,11 +36,11 @@
     var suffix = ' | Ravenmille';
     var branded = title + suffix;
 
-    if (countWords(branded) > 6 && branded.length <= 66) {
+    if (countWords(branded) >= 6 && branded.length <= 66) {
       return branded;
     }
 
-    if (countWords(branded) <= 6) {
+    if (countWords(branded) < 6) {
       var map = {
         ANALISIS: 'Analisis Biaya & Kepemilikan Mobil',
         TIPS: 'Panduan Inspeksi & Beli Mobil Bekas',
@@ -49,11 +49,11 @@
       };
       var addition = map[cat] || 'Panduan Hitung Biaya & Risiko Mobil';
       var expanded = title + ': ' + addition + suffix;
-      if (expanded.length <= 68 && countWords(expanded) > 6) return expanded;
+      if (expanded.length <= 68 && countWords(expanded) >= 6) return expanded;
       return title + ' – Panduan Otomotif Indonesia' + suffix;
     }
 
-    if (countWords(title) > 6 && title.length <= 60) {
+    if (countWords(title) >= 6 && title.length <= 60) {
       return title;
     }
 
@@ -82,6 +82,10 @@
 
     if (!combined) {
       combined = 'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips otomotif objektif di Ravenmille Indonesia.';
+    }
+
+    if (combined.length < 120) {
+      combined = combined.replace(/[.!?]+$/, '') + '. Baca panduan lengkap dan analisis otomotif di Ravenmille Indonesia.';
     }
 
     if (combined.length <= 160) {
@@ -128,7 +132,11 @@
   }
 
   function setCanonicalUrl(url) {
-    var link = document.head.querySelector('link[rel="canonical"]');
+    var existing = document.head.querySelectorAll('link[rel="canonical"]');
+    for (var i = existing.length - 1; i >= 1; i--) {
+      existing[i].remove();
+    }
+    var link = existing[0] || null;
     if (!url) {
       if (link) link.remove();
       return;
@@ -273,6 +281,27 @@
           '</div>' +
         '</div>' +
       '</div>';
+
+    updateAboutArticleSection(categoryText, formattedDate);
+  }
+
+  function updateAboutArticleSection(categoryText, formattedDate) {
+    var section = document.getElementById('tentang-artikel-ini');
+    var para = document.getElementById('tentang-artikel-paragraf');
+    if (!section || !para) return;
+    section.style.display = '';
+    var catLabel = cleanWhitespace(categoryText) ? cleanWhitespace(categoryText).toLowerCase() : 'otomotif';
+    var introSentence = formattedDate
+      ? 'Artikel kategori ' + catLabel + ' ini terbit pada ' + formattedDate + '.'
+      : 'Artikel kategori ' + catLabel + ' ini dibuat untuk calon pembeli mobil.';
+    para.textContent =
+      introSentence + ' ' +
+      'Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ' +
+      'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' +
+      'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' +
+      'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' +
+      'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' +
+      'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
   }
 
   async function loadRelatedArticles(currentId) {
@@ -287,7 +316,7 @@
         .eq('is_active', true)
         .neq('id', currentId)
         .order('created_at', { ascending: false })
-        .limit(3);
+        .limit(2);
 
       if (res.error || !Array.isArray(res.data) || !res.data.length) return;
 
@@ -295,7 +324,7 @@
       section.style.flexDirection = 'column';
       section.style.gap = '16px';
 
-      var cardsHtml = res.data.map(function (item) {
+      var cardsHtml = res.data.slice(0, 2).map(function (item) {
         var cat = (item.category || 'BERITA').toUpperCase();
         var href = 'detail-berita.html?id=' + encodeURIComponent(item.id);
         var excerpt = cleanWhitespace(item.excerpt || '').slice(0, 120);
@@ -309,7 +338,7 @@
               '</div>' +
               '<h3 class="berita-card-title" style="font-size: 1rem;">' + ui.escapeHtml(item.title) + '</h3>' +
               (excerpt ? '<p class="berita-card-excerpt">' + ui.escapeHtml(excerpt) + '</p>' : '') +
-              '<a href="' + href + '" class="berita-read-more berita-stretched-link">Baca Artikel →</a>' +
+              '<a href="' + href + '" class="berita-read-more berita-stretched-link" aria-label="Baca artikel ' + ui.escapeHtml(item.title) + '">Baca<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>' +
             '</div>' +
           '</article>'
         );
@@ -330,14 +359,16 @@
 
   function renderNotFound(container, message) {
     applyNotFoundSeo();
+    var aboutSec = document.getElementById('tentang-artikel-ini');
+    if (aboutSec) aboutSec.style.display = 'none';
     if (!container) return;
     container.innerHTML =
       '<div class="kartu-utama artikel-detail-body" style="text-align: center;">' +
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' +
         '<p class="teks-pengantar" style="margin: 0 auto 18px;">' + message + '</p>' +
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' +
-          '<a href="berita-otomotif.html" class="btn btn-primary">← Berita</a>' +
-          '<a href="kalkulator-tco.html" class="btn btn-secondary">Hitung TCO</a>' +
+          '<a href="berita-otomotif.html" class="btn btn-primary">Berita</a>' +
+          '<a href="kalkulator-tco.html" class="btn btn-secondary">Kalkulator</a>' +
         '</div>' +
       '</div>';
   }

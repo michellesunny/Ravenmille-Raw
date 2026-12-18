@@ -48,11 +48,11 @@ function rm_build_seo_title(string $rawTitle, string $category = ''): string {
   $suffix = ' | Ravenmille';
   $branded = $title . $suffix;
 
-  if (rm_count_words($branded) > 6 && mb_strlen($branded, 'UTF-8') <= 66) {
+  if (rm_count_words($branded) >= 6 && mb_strlen($branded, 'UTF-8') <= 66) {
     return $branded;
   }
 
-  if (rm_count_words($branded) <= 6) {
+  if (rm_count_words($branded) < 6) {
     $map = [
       'ANALISIS' => 'Analisis Biaya & Kepemilikan Mobil',
       'TIPS' => 'Panduan Inspeksi & Beli Mobil Bekas',
@@ -61,13 +61,13 @@ function rm_build_seo_title(string $rawTitle, string $category = ''): string {
     ];
     $addition = $map[$cat] ?? 'Panduan Hitung Biaya & Risiko Mobil';
     $expanded = $title . ': ' . $addition . $suffix;
-    if (mb_strlen($expanded, 'UTF-8') <= 68 && rm_count_words($expanded) > 6) {
+    if (mb_strlen($expanded, 'UTF-8') <= 68 && rm_count_words($expanded) >= 6) {
       return $expanded;
     }
     return $title . ' – Panduan Otomotif Indonesia' . $suffix;
   }
 
-  if (rm_count_words($title) > 6 && mb_strlen($title, 'UTF-8') <= 60) {
+  if (rm_count_words($title) >= 6 && mb_strlen($title, 'UTF-8') <= 60) {
     return $title;
   }
 
@@ -94,6 +94,10 @@ function rm_build_meta_description(array $article, string $plainText): string {
 
   if ($combined === '') {
     $combined = 'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips otomotif objektif di Ravenmille Indonesia.';
+  }
+
+  if (mb_strlen($combined, 'UTF-8') < 120) {
+    $combined = rtrim($combined, '.!?') . '. Baca panduan lengkap dan analisis otomotif di Ravenmille Indonesia.';
   }
 
   if (mb_strlen($combined, 'UTF-8') <= 160) return $combined;
@@ -232,8 +236,8 @@ function rm_sanitize_body_html(string $rawContent, string $articleTitle): string
     }
 
     if (stripos($innerPlain, 'michellesunny.github.io') !== false) {
-      if ($isLegacyCalc) $inner = 'Coba Kalkulator TCO Ravenmille';
-      elseif ($isLegacyArt) $inner = 'Baca Artikel Terkait di Ravenmille';
+      if ($isLegacyCalc) $inner = 'Kalkulator TCO';
+      elseif ($isLegacyArt) $inner = 'Artikel Terkait';
     }
 
     $isExternal = preg_match('/^https?:\/\//i', $href) && !preg_match('/^https?:\/\/(?:www\.)?ravenmille\.my\.id\b/i', $href);
@@ -301,8 +305,8 @@ if (count($rows) === 0) {
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' .
         '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' .
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' .
-          '<a href="berita-otomotif.html" class="btn btn-primary">← Berita</a>' .
-          '<a href="kalkulator-tco.html" class="btn btn-secondary">Hitung TCO</a>' .
+          '<a href="berita-otomotif.html" class="btn btn-primary">Berita</a>' .
+          '<a href="kalkulator-tco.html" class="btn btn-secondary">Kalkulator</a>' .
         '</div>' .
       '</div>' .
     '</article>';
@@ -312,12 +316,13 @@ if (count($rows) === 0) {
   $notFoundHtml = (string)preg_replace('/<link rel="canonical" href="[^"]*">\s*/i', '', $notFoundHtml);
   $notFoundHtml = (string)preg_replace('/<script id="article-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>\s*/i', '', $notFoundHtml);
   $notFoundHtml = (string)preg_replace('/<article id="detail-berita-artikel"[\s\S]*?<\/article>/i', $notFoundBlock, $notFoundHtml);
+  $notFoundHtml = (string)preg_replace('/<section id="tentang-artikel-ini"[\s\S]*?<\/section>\s*/i', '', $notFoundHtml);
   echo $notFoundHtml;
   exit;
 }
 
 $article = $rows[0];
-$related = rm_supabase_get('/rest/v1/news?select=id,title,category,excerpt,image_url,created_at&is_active=eq.true&id=neq.' . rawurlencode($safeId) . '&order=created_at.desc&limit=3') ?? [];
+$related = rm_supabase_get('/rest/v1/news?select=id,title,category,excerpt,image_url,created_at&is_active=eq.true&id=neq.' . rawurlencode($safeId) . '&order=created_at.desc&limit=2') ?? [];
 
 $plainText = rm_strip_tags_clean((string)($article['content'] ?? ''));
 $seoTitle = rm_build_seo_title((string)($article['title'] ?? ''), (string)($article['category'] ?? ''));
@@ -392,7 +397,7 @@ $articleHtml =
 $relatedHtml = '<section id="artikel-terkait-section" aria-label="Artikel otomotif terkait" style="display: none;"></section>';
 if (count($related) > 0) {
   $cards = '';
-  foreach ($related as $item) {
+  foreach (array_slice($related, 0, 2) as $item) {
     $cat = strtoupper(rm_clean_ws((string)($item['category'] ?? 'BERITA')));
     $href = 'detail-berita.html?id=' . rawurlencode((string)$item['id']);
     $exc = rm_truncate_words((string)($item['excerpt'] ?? ''), 120);
@@ -402,7 +407,7 @@ if (count($related) > 0) {
           '<div class="meta-row"><span>' . htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') . '</span><span aria-hidden="true">·</span><span>' . htmlspecialchars(rm_format_date_id($item['created_at'] ?? null), ENT_QUOTES, 'UTF-8') . '</span></div>' .
           '<h3 class="berita-card-title" style="font-size: 1rem;">' . htmlspecialchars((string)$item['title'], ENT_QUOTES, 'UTF-8') . '</h3>' .
           ($exc !== '' ? '<p class="berita-card-excerpt">' . htmlspecialchars($exc, ENT_QUOTES, 'UTF-8') . '</p>' : '') .
-          '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="berita-read-more berita-stretched-link">Baca Artikel →</a>' .
+          '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="berita-read-more berita-stretched-link" aria-label="Baca artikel ' . htmlspecialchars((string)$item['title'], ENT_QUOTES, 'UTF-8') . '">Baca<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>' .
         '</div>' .
       '</article>';
   }
@@ -413,6 +418,24 @@ if (count($related) > 0) {
     '</section>';
 }
 
+$formattedDate = rm_format_date_id($article['created_at'] ?? null);
+$catLabel = $sectionName !== '' ? mb_strtolower($sectionName, 'UTF-8') : 'otomotif';
+$aboutIntro = $formattedDate !== ''
+  ? 'Artikel kategori ' . $catLabel . ' ini terbit pada ' . $formattedDate . '.'
+  : 'Artikel kategori ' . $catLabel . ' ini dibuat untuk calon pembeli mobil.';
+$aboutParagraph =
+  $aboutIntro . ' Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ' .
+  'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' .
+  'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' .
+  'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' .
+  'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' .
+  'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
+$aboutHtml =
+  '<section id="tentang-artikel-ini" class="kartu-utama" aria-labelledby="tentang-artikel-heading">' .
+    '<h2 id="tentang-artikel-heading" class="judul-seksi" style="font-size: 1.1rem;">Tentang artikel ini</h2>' .
+    '<p id="tentang-artikel-paragraf" style="margin-top: 10px; font-size: 0.9375rem; line-height: 1.65; color: #334155;">' . htmlspecialchars($aboutParagraph, ENT_QUOTES, 'UTF-8') . '</p>' .
+  '</section>';
+
 $out = $templateHtml;
 $escTitle = htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8');
 $escDesc = htmlspecialchars($metaDesc, ENT_QUOTES, 'UTF-8');
@@ -421,8 +444,8 @@ $escImg = htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8');
 
 $out = (string)preg_replace('/<title>[\s\S]*?<\/title>/i', '<title>' . $escTitle . '</title>', $out);
 $out = (string)preg_replace('/<meta name="description" content="[^"]*">/i', '<meta name="description" content="' . $escDesc . '">', $out);
-$out = (string)preg_replace('/<meta name="robots" content="[^"]*">/i', '<meta name="robots" content="index, follow">', $out);
-$out = (string)preg_replace('/<link rel="canonical" href="[^"]*">/i', '<link rel="canonical" href="' . $escCanon . '">', $out);
+$out = (string)preg_replace('/<link rel="canonical" href="[^"]*">\s*/i', '', $out);
+$out = (string)preg_replace('/<meta name="robots" content="[^"]*">/i', "<meta name=\"robots\" content=\"index, follow\">\n  <link rel=\"canonical\" href=\"" . $escCanon . "\">", $out);
 $out = (string)preg_replace('/<meta property="og:url" content="[^"]*">/i', '<meta property="og:url" content="' . $escCanon . '">', $out);
 $out = (string)preg_replace('/<meta property="og:title" content="[^"]*">/i', '<meta property="og:title" content="' . $escTitle . '">', $out);
 $out = (string)preg_replace('/<meta property="og:description" content="[^"]*">/i', '<meta property="og:description" content="' . $escDesc . '">', $out);
@@ -436,6 +459,7 @@ $out = (string)preg_replace(
   $out
 );
 $out = (string)preg_replace('/<article id="detail-berita-artikel"[\s\S]*?<\/article>/i', $articleHtml, $out);
+$out = (string)preg_replace('/<section id="tentang-artikel-ini"[\s\S]*?<\/section>/i', $aboutHtml, $out);
 $out = (string)preg_replace('/<section id="artikel-terkait-section"[\s\S]*?<\/section>/i', $relatedHtml, $out);
 
 echo $out;

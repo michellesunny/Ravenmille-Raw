@@ -88,11 +88,11 @@ export function buildSeoTitle(rawTitle: string, category?: string | null): strin
   const suffix = ' | Ravenmille';
   const branded = title + suffix;
 
-  if (countWords(branded) > 6 && branded.length <= 66) {
+  if (countWords(branded) >= 6 && branded.length <= 66) {
     return branded;
   }
 
-  if (countWords(branded) <= 6) {
+  if (countWords(branded) < 6) {
     const contextMap: Record<string, string> = {
       ANALISIS: 'Analisis Biaya & Kepemilikan Mobil',
       TIPS: 'Panduan Inspeksi & Beli Mobil Bekas',
@@ -101,17 +101,17 @@ export function buildSeoTitle(rawTitle: string, category?: string | null): strin
     };
     const addition = contextMap[cat] || 'Panduan Hitung Biaya & Risiko Mobil';
     const expanded = `${title}: ${addition}${suffix}`;
-    if (expanded.length <= 68 && countWords(expanded) > 6) {
+    if (expanded.length <= 68 && countWords(expanded) >= 6) {
       return expanded;
     }
     const shorterExpanded = `${title} – Panduan Otomotif Indonesia${suffix}`;
-    if (shorterExpanded.length <= 68 && countWords(shorterExpanded) > 6) {
+    if (shorterExpanded.length <= 68 && countWords(shorterExpanded) >= 6) {
       return shorterExpanded;
     }
     return `${title} – Panduan Otomotif${suffix}`;
   }
 
-  if (countWords(title) > 6 && title.length <= 60) {
+  if (countWords(title) >= 6 && title.length <= 60) {
     return title;
   }
 
@@ -139,6 +139,10 @@ export function buildMetaDescription(article: NewsArticle, plainText: string): s
   if (!combined) {
     combined =
       'Pelajari analisis biaya kepemilikan kendaraan (TCO), inspeksi mobil bekas, dan tips otomotif objektif di Ravenmille Indonesia.';
+  }
+
+  if (combined.length < 120) {
+    combined = combined.replace(/[.!?]+$/, '') + '. Baca panduan lengkap dan analisis otomotif di Ravenmille Indonesia.';
   }
 
   if (combined.length <= 160) return combined;
@@ -293,8 +297,8 @@ export function sanitizeArticleBodyHtml(rawContent: string, articleTitle: string
     const innerText = stripHtmlTags(inner);
     let finalInner = inner;
     if (/michellesunny\.github\.io/i.test(innerText)) {
-      if (resolved.isLegacyKalkulator) finalInner = 'Coba Kalkulator TCO Ravenmille';
-      else if (resolved.isLegacyArticle) finalInner = 'Baca Artikel Terkait di Ravenmille';
+      if (resolved.isLegacyKalkulator) finalInner = 'Kalkulator TCO';
+      else if (resolved.isLegacyArticle) finalInner = 'Artikel Terkait';
     }
     const extraAttrs = resolved.isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${escapeHtml(resolved.href)}"${extraAttrs}>${finalInner}</a>`;
@@ -370,7 +374,7 @@ export async function fetchRelatedArticles(excludeId: string): Promise<NewsArtic
   const endpoint =
     `${SUPABASE_URL}/rest/v1/news?select=id,title,category,excerpt,image_url,created_at` +
     `&is_active=eq.true&id=neq.${encodeURIComponent(excludeId)}` +
-    `&order=created_at.desc&limit=3`;
+    `&order=created_at.desc&limit=2`;
 
   try {
     const res = await fetch(endpoint, {
@@ -414,6 +418,7 @@ function renderRelatedSectionHtml(related: NewsArticle[]): string {
   }
 
   const cards = related
+    .slice(0, 2)
     .map((item) => {
       const cat = cleanWhitespace(item.category || 'BERITA').toUpperCase();
       const href = `detail-berita.html?id=${encodeURIComponent(item.id)}`;
@@ -428,7 +433,7 @@ function renderRelatedSectionHtml(related: NewsArticle[]): string {
             '</div>' +
             `<h3 class="berita-card-title" style="font-size: 1rem;">${escapeHtml(item.title)}</h3>` +
             (excerpt ? `<p class="berita-card-excerpt">${escapeHtml(excerpt)}</p>` : '') +
-            `<a href="${href}" class="berita-read-more berita-stretched-link">Baca Artikel →</a>` +
+            `<a href="${href}" class="berita-read-more berita-stretched-link" aria-label="Baca artikel ${escapeHtml(item.title)}">Baca<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>` +
           '</div>' +
         '</article>'
       );
@@ -526,6 +531,22 @@ export function renderArticleIntoTemplate(
     '</article>';
 
   const relatedSectionHtml = renderRelatedSectionHtml(related);
+  const catLabel = sectionName ? sectionName.toLowerCase() : 'otomotif';
+  const aboutIntro = formattedDate
+    ? `Artikel kategori ${catLabel} ini terbit pada ${formattedDate}.`
+    : `Artikel kategori ${catLabel} ini dibuat untuk calon pembeli mobil.`;
+  const aboutParagraph =
+    `${aboutIntro} Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ` +
+    'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' +
+    'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' +
+    'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' +
+    'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' +
+    'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
+  const aboutSectionHtml =
+    '<section id="tentang-artikel-ini" class="kartu-utama" aria-labelledby="tentang-artikel-heading">' +
+      '<h2 id="tentang-artikel-heading" class="judul-seksi" style="font-size: 1.1rem;">Tentang artikel ini</h2>' +
+      `<p id="tentang-artikel-paragraf" style="margin-top: 10px; font-size: 0.9375rem; line-height: 1.65; color: #334155;">${escapeHtml(aboutParagraph)}</p>` +
+    '</section>';
 
   let out = templateHtml;
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seoTitle)}</title>`);
@@ -533,13 +554,10 @@ export function renderArticleIntoTemplate(
     /<meta name="description" content="[^"]*">/i,
     `<meta name="description" content="${escapeHtml(metaDesc)}">`
   );
+  out = out.replace(/<link rel="canonical" href="[^"]*">\s*/gi, '');
   out = out.replace(
     /<meta name="robots" content="[^"]*">/i,
-    '<meta name="robots" content="index, follow">'
-  );
-  out = out.replace(
-    /<link rel="canonical" href="[^"]*">/i,
-    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`
+    `<meta name="robots" content="index, follow">\n  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">`
   );
   out = out.replace(
     /<meta property="og:url" content="[^"]*">/i,
@@ -582,6 +600,7 @@ export function renderArticleIntoTemplate(
   );
 
   out = out.replace(/<article id="detail-berita-artikel"[\s\S]*?<\/article>/i, articleSectionHtml);
+  out = out.replace(/<section id="tentang-artikel-ini"[\s\S]*?<\/section>/i, aboutSectionHtml);
   out = out.replace(/<section id="artikel-terkait-section"[\s\S]*?<\/section>/i, relatedSectionHtml);
 
   return out;
@@ -594,8 +613,8 @@ export function renderNotFoundIntoTemplate(templateHtml: string): string {
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' +
         '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' +
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' +
-          '<a href="berita-otomotif.html" class="btn btn-primary">← Berita</a>' +
-          '<a href="kalkulator-tco.html" class="btn btn-secondary">Hitung TCO</a>' +
+          '<a href="berita-otomotif.html" class="btn btn-primary">Berita</a>' +
+          '<a href="kalkulator-tco.html" class="btn btn-secondary">Kalkulator</a>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -607,9 +626,10 @@ export function renderNotFoundIntoTemplate(templateHtml: string): string {
     '<meta name="description" content="Artikel yang Anda cari tidak tersedia. Jelajahi panduan TCO dan berita otomotif lainnya di Ravenmille Indonesia.">'
   );
   out = out.replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="noindex, nofollow">');
-  out = out.replace(/<link rel="canonical" href="[^"]*">\s*/i, '');
+  out = out.replace(/<link rel="canonical" href="[^"]*">\s*/gi, '');
   out = out.replace(/<script id="article-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>\s*/i, '');
   out = out.replace(/<article id="detail-berita-artikel"[\s\S]*?<\/article>/i, notFoundArticle);
+  out = out.replace(/<section id="tentang-artikel-ini"[\s\S]*?<\/section>\s*/i, '');
   return out;
 }
 
