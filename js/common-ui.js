@@ -1222,7 +1222,7 @@
         '<button type="button" class="rm-modal-close" id="rm-profile-close" aria-label="Tutup profil">&times;</button>' +
         '<div class="rm-modal-header">' +
           '<span class="meta-kicker">Profil Terverifikasi</span>' +
-          '<h2 class="rm-modal-title" id="rm-profile-modal-title">Profil Akun Saya</h2>' +
+          '<p class="rm-modal-title" id="rm-profile-modal-title">Profil Akun Saya</p>' +
           '<p class="rm-modal-subtitle">Kelola informasi tampilan akun Ravenmille Anda.</p>' +
         '</div>' +
         '<div id="rm-profile-feedback" class="status-banner" style="margin-top: 14px;" hidden></div>' +

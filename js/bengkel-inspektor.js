@@ -48,6 +48,12 @@
   function updateTabLabels() {
     el('tab-btn-inspektor').textContent = 'Inspektor (' + state.inspectors.length + ')';
     el('tab-btn-bengkel').textContent = 'Bengkel (' + state.workshops.length + ')';
+    var sectionHeading = el('direktori-section-heading');
+    if (sectionHeading) {
+      sectionHeading.textContent = state.activeTab === 'inspectors'
+        ? 'Sewa Inspektor Independen'
+        : 'Bengkel Spesialis Inspeksi Mobil Bekas';
+    }
   }
 
   function renderCards() {
@@ -95,7 +101,7 @@
                 '</div>' +
                 '<div class="direktori-profile-meta">' +
                   '<div class="meta-kicker">Inspektor Independen</div>' +
-                  '<h2 class="direktori-card-title">' + ui.escapeHtml(item.name) + '</h2>' +
+                  '<h3 class="direktori-card-title">' + ui.escapeHtml(item.name) + '</h3>' +
                   '<p class="direktori-card-subtitle">' + ui.escapeHtml(item.title || 'Inspektor Kendaraan Bersertifikat') + '</p>' +
                 '</div>' +
               '</div>' +
@@ -159,7 +165,7 @@
                 '</div>' +
                 '<div class="direktori-profile-meta">' +
                   '<div class="meta-kicker" style="color: #1d4ed8;">' + ui.escapeHtml(w.category || 'Bengkel Spesialis') + '</div>' +
-                  '<h2 class="direktori-card-title">' + ui.escapeHtml(w.name) + '</h2>' +
+                  '<h3 class="direktori-card-title">' + ui.escapeHtml(w.name) + '</h3>' +
                 '</div>' +
               '</div>' +
               '<div class="direktori-meta-box">' +
@@ -253,6 +259,7 @@
       state.activeTab = 'inspectors';
       el('tab-btn-inspektor').classList.add('is-active');
       el('tab-btn-bengkel').classList.remove('is-active');
+      updateTabLabels();
       renderCityFilters();
       renderCards();
     });
@@ -261,6 +268,7 @@
       state.activeTab = 'workshops';
       el('tab-btn-bengkel').classList.add('is-active');
       el('tab-btn-inspektor').classList.remove('is-active');
+      updateTabLabels();
       renderCityFilters();
       renderCards();
     });
