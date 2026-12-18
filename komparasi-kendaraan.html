@@ -79,22 +79,22 @@
 
   <main class="container-utama halaman-konten">
     <section class="kartu-utama">
-      <span class="meta-kicker">Bandingkan Dua Mobil</span>
+      <span class="meta-kicker">Cek Dua Mobil.</span>
       <h1 class="judul-halaman" style="margin-top: 6px;">Perbandingan Biaya Kepemilikan Mobil Antar Dua Unit</h1>
       <p class="teks-pengantar" style="margin-top: 10px;">
-        Alat perbandingan biaya kepemilikan mobil ini membantu Anda memilih kendaraan terbaik. Anda dapat mengadu dua calon mobil dalam satu layar sekaligus. Setiap mobil memiliki beban pengeluaran yang berbeda setiap tahun. Anda perlu menghitung biaya punya mobil di luar harga belinya. Ongkos tersebut mencakup uang bensin, servis rutin, pajak, serta asuransi. Hasil perbandingan biaya kepemilikan mobil membuat pengeluaran Anda lebih terukur. Masukkan data dua mobil di bawah ini untuk mulai menghitung.
+        Alat perbandingan biaya kepemilikan mobil ini bantu Anda pilih mobil pas. Anda bisa adu dua calon mobil dalam satu layar. Tiap mobil punya beban biaya rutin yang beda tiap tahun. Anda perlu hitung biaya punya mobil di luar harga beli. Biaya itu isi uang bensin, servis, pajak, dan asuransi. Hasil perbandingan biaya kepemilikan mobil buat dana Anda lebih aman. Isi data dua mobil di bawah untuk mulai hitung.
       </p>
 
       <div class="kartu-sekunder" style="margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; justify-content: space-between;">
-          <span style="font-size: 0.85rem; font-weight: 800; color: #162447;">Periode Komparasi</span>
+          <span style="font-size: 0.85rem; font-weight: 800; color: #162447;">Lama Pakai</span>
           <div class="segmented-control mobile-full-segmented">
             <button type="button" class="segmented-btn tombol-periode-komparasi" data-period="1">1 Tahun</button>
             <button type="button" class="segmented-btn tombol-periode-komparasi is-active" data-period="3">3 Tahun</button>
             <button type="button" class="segmented-btn tombol-periode-komparasi" data-period="5">5 Tahun</button>
           </div>
         </div>
-        <span style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Pilih lama pakai untuk menghitung biaya punya mobil pada kedua pilihan.</span>
+        <span style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Pilih lama pakai untuk hitung biaya punya mobil pada dua pilihan.</span>
       </div>
 
     </section>
@@ -104,26 +104,27 @@
       <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 16px;">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
           <div>
-            <span class="meta-kicker" style="color: #1d4ed8;">Kandidat 1 · Kendaraan A</span>
+            <span class="meta-kicker" style="color: #1d4ed8;">Calon 1 · Mobil A</span>
           </div>
           <div class="preset-select-wrap">
-            <label for="kandidat1-preset" class="sr-only">Pilih preset acuan kandidat 1</label>
+            <label for="kandidat1-preset" class="sr-only">Pilih daftar cepat mobil 1</label>
             <select id="kandidat1-preset" class="form-select" style="min-height: 38px; font-size: 0.82rem;"></select>
           </div>
         </div>
+        <p style="font-size: 0.8rem; color: #64748b; margin-top: -6px;">Isi data mobil pertama di kotak ini. Pakai daftar cepat bila perlu.</p>
 
         <div class="form-group">
-          <label class="form-label" for="kandidat1-nama">Nama / Model Kendaraan A</label>
-          <input type="text" id="kandidat1-nama" class="form-input" placeholder="Masukkan nama model kendaraan A">
+          <label class="form-label" for="kandidat1-nama">Nama Mobil A</label>
+          <input type="text" id="kandidat1-nama" class="form-input" placeholder="Tulis nama mobil A">
         </div>
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat1-harga">Harga OTR Pembelian (Rp)</label>
+            <label class="form-label" for="kandidat1-harga">Harga Beli (Rp)</label>
             <input type="number" id="kandidat1-harga" class="form-input" step="1000000" placeholder="Contoh: 250000000">
           </div>
           <div class="form-group">
-            <span class="form-label">Kondisi Unit</span>
+            <span class="form-label">Kondisi Mobil</span>
             <div class="segmented-control" style="width: 100%;">
               <button type="button" id="kandidat1-kondisi-baru" class="segmented-btn is-active" style="flex: 1;">Baru</button>
               <button type="button" id="kandidat1-kondisi-bekas" class="segmented-btn" style="flex: 1;">Bekas</button>
@@ -133,52 +134,53 @@
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat1-pembayaran">Skema Pembayaran</label>
+            <label class="form-label" for="kandidat1-pembayaran">Cara Bayar</label>
             <select id="kandidat1-pembayaran" class="form-select">
-              <option value="kredit" selected>Kredit Leasing</option>
-              <option value="tunai">Tunai Keras (Cash)</option>
+              <option value="kredit" selected>Kredit / Cicil</option>
+              <option value="tunai">Tunai</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat1-bbm-jenis">Jenis Energi / BBM</label>
+            <label class="form-label" for="kandidat1-bbm-jenis">Bahan Bakar</label>
             <select id="kandidat1-bbm-jenis" class="form-select">
               <option value="ron90">Pertalite (RON 90)</option>
               <option value="ron92" selected>Pertamax (RON 92)</option>
-              <option value="solar_dex">Solar Dex / CN51</option>
-              <option value="listrik">Kendaraan Listrik (EV)</option>
+              <option value="solar_dex">Solar Dex</option>
+              <option value="listrik">Mobil Listrik (EV)</option>
             </select>
           </div>
         </div>
 
         <div id="kandidat1-baris-kredit" class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat1-dp">Uang Muka / DP (%)</label>
+            <label class="form-label" for="kandidat1-dp">Uang Muka (%)</label>
             <input type="number" id="kandidat1-dp" class="form-input" value="20" min="0" max="95">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat1-bunga">Bunga Kredit (% / tahun)</label>
+            <label class="form-label" for="kandidat1-bunga">Bunga (% / tahun)</label>
             <input type="number" id="kandidat1-bunga" class="form-input" value="6.5" step="0.1" min="0">
           </div>
         </div>
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" id="kandidat1-label-efisiensi" for="kandidat1-efisiensi">Konsumsi BBM (km/liter)</label>
+            <label class="form-label" id="kandidat1-label-efisiensi" for="kandidat1-efisiensi">Irit BBM (km/liter)</label>
             <input type="number" id="kandidat1-efisiensi" class="form-input" step="0.5" placeholder="Contoh: 12.5">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat1-jarak">Jarak Tempuh / Tahun (km)</label>
+            <label class="form-label" for="kandidat1-jarak">Jarak / Tahun (km)</label>
             <input type="number" id="kandidat1-jarak" class="form-input" step="1000" value="15000">
           </div>
         </div>
 
-        <div class="grid-3" style="gap: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+        <p style="font-size: 0.78rem; color: #64748b; padding-top: 10px; border-top: 1px solid #e2e8f0;">Isi kira-kira biaya rutin mobil pertama per tahun.</p>
+        <div class="grid-3" style="gap: 12px;">
           <div class="form-group">
             <label class="form-label" for="kandidat1-servis">Servis/Thn (Rp)</label>
             <input type="number" id="kandidat1-servis" class="form-input" placeholder="0">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat1-pajak">Pajak PKB/Thn (Rp)</label>
+            <label class="form-label" for="kandidat1-pajak">Pajak/Thn (Rp)</label>
             <input type="number" id="kandidat1-pajak" class="form-input" placeholder="0">
           </div>
           <div class="form-group">
@@ -192,26 +194,27 @@
       <div class="kartu-utama" style="display: flex; flex-direction: column; gap: 16px;">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
           <div>
-            <span class="meta-kicker">Kandidat 2 · Kendaraan B</span>
+            <span class="meta-kicker">Calon 2 · Mobil B</span>
           </div>
           <div class="preset-select-wrap">
-            <label for="kandidat2-preset" class="sr-only">Pilih preset acuan kandidat 2</label>
+            <label for="kandidat2-preset" class="sr-only">Pilih daftar cepat mobil 2</label>
             <select id="kandidat2-preset" class="form-select" style="min-height: 38px; font-size: 0.82rem;"></select>
           </div>
         </div>
+        <p style="font-size: 0.8rem; color: #64748b; margin-top: -6px;">Isi data mobil kedua di kotak ini. Pakai daftar cepat bila perlu.</p>
 
         <div class="form-group">
-          <label class="form-label" for="kandidat2-nama">Nama / Model Kendaraan B</label>
-          <input type="text" id="kandidat2-nama" class="form-input" placeholder="Masukkan nama model kendaraan B">
+          <label class="form-label" for="kandidat2-nama">Nama Mobil B</label>
+          <input type="text" id="kandidat2-nama" class="form-input" placeholder="Tulis nama mobil B">
         </div>
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat2-harga">Harga OTR Pembelian (Rp)</label>
+            <label class="form-label" for="kandidat2-harga">Harga Beli (Rp)</label>
             <input type="number" id="kandidat2-harga" class="form-input" step="1000000" placeholder="Contoh: 300000000">
           </div>
           <div class="form-group">
-            <span class="form-label">Kondisi Unit</span>
+            <span class="form-label">Kondisi Mobil</span>
             <div class="segmented-control" style="width: 100%;">
               <button type="button" id="kandidat2-kondisi-baru" class="segmented-btn is-active" style="flex: 1;">Baru</button>
               <button type="button" id="kandidat2-kondisi-bekas" class="segmented-btn" style="flex: 1;">Bekas</button>
@@ -221,52 +224,53 @@
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat2-pembayaran">Skema Pembayaran</label>
+            <label class="form-label" for="kandidat2-pembayaran">Cara Bayar</label>
             <select id="kandidat2-pembayaran" class="form-select">
-              <option value="kredit" selected>Kredit Leasing</option>
-              <option value="tunai">Tunai Keras (Cash)</option>
+              <option value="kredit" selected>Kredit / Cicil</option>
+              <option value="tunai">Tunai</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat2-bbm-jenis">Jenis Energi / BBM</label>
+            <label class="form-label" for="kandidat2-bbm-jenis">Bahan Bakar</label>
             <select id="kandidat2-bbm-jenis" class="form-select">
               <option value="ron90">Pertalite (RON 90)</option>
               <option value="ron92" selected>Pertamax (RON 92)</option>
-              <option value="solar_dex">Solar Dex / CN51</option>
-              <option value="listrik">Kendaraan Listrik (EV)</option>
+              <option value="solar_dex">Solar Dex</option>
+              <option value="listrik">Mobil Listrik (EV)</option>
             </select>
           </div>
         </div>
 
         <div id="kandidat2-baris-kredit" class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="kandidat2-dp">Uang Muka / DP (%)</label>
+            <label class="form-label" for="kandidat2-dp">Uang Muka (%)</label>
             <input type="number" id="kandidat2-dp" class="form-input" value="20" min="0" max="95">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat2-bunga">Bunga Kredit (% / tahun)</label>
+            <label class="form-label" for="kandidat2-bunga">Bunga (% / tahun)</label>
             <input type="number" id="kandidat2-bunga" class="form-input" value="6.5" step="0.1" min="0">
           </div>
         </div>
 
         <div class="grid-2" style="gap: 14px;">
           <div class="form-group">
-            <label class="form-label" id="kandidat2-label-efisiensi" for="kandidat2-efisiensi">Konsumsi BBM (km/liter)</label>
+            <label class="form-label" id="kandidat2-label-efisiensi" for="kandidat2-efisiensi">Irit BBM (km/liter)</label>
             <input type="number" id="kandidat2-efisiensi" class="form-input" step="0.5" placeholder="Contoh: 12.0">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat2-jarak">Jarak Tempuh / Tahun (km)</label>
+            <label class="form-label" for="kandidat2-jarak">Jarak / Tahun (km)</label>
             <input type="number" id="kandidat2-jarak" class="form-input" step="1000" value="15000">
           </div>
         </div>
 
-        <div class="grid-3" style="gap: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+        <p style="font-size: 0.78rem; color: #64748b; padding-top: 10px; border-top: 1px solid #e2e8f0;">Isi kira-kira biaya rutin mobil kedua per tahun.</p>
+        <div class="grid-3" style="gap: 12px;">
           <div class="form-group">
             <label class="form-label" for="kandidat2-servis">Servis/Thn (Rp)</label>
             <input type="number" id="kandidat2-servis" class="form-input" placeholder="0">
           </div>
           <div class="form-group">
-            <label class="form-label" for="kandidat2-pajak">Pajak PKB/Thn (Rp)</label>
+            <label class="form-label" for="kandidat2-pajak">Pajak/Thn (Rp)</label>
             <input type="number" id="kandidat2-pajak" class="form-input" placeholder="0">
           </div>
           <div class="form-group">
@@ -282,14 +286,21 @@
     <!-- Ringkasan & CTA Proses -->
     <section class="kartu-utama" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
       <div class="komparasi-summary-bar">
-        <h2 class="judul-seksi" style="font-size: 1.1rem;">Ringkasan Parameter Komparasi</h2>
+        <h2 class="judul-seksi" style="font-size: 1.1rem;">Ringkasan Hitungan.</h2>
         <p id="komparasi-ringkasan-teks" class="tabular-nums" style="font-size: 0.9rem; color: #475569; margin-top: 6px; line-height: 1.55;">
-          Pilih mobil dari daftar atau isi data kedua pilihan Anda. Lama pakai saat ini diatur untuk tiga tahun.
+          Pilih mobil dari daftar atau isi data Anda. Lama pakai saat ini tiga tahun. Tekan tombol kanan untuk lihat beda biaya.
         </p>
       </div>
       <button type="button" id="btn-proses-komparasi" class="btn btn-accent btn-lg komparasi-cta-btn">
-        Bandingkan &amp; Lihat Matriks Hasil →
+        Lihat Hasil Beda Biaya.
       </button>
+    </section>
+
+    <section class="kartu-sekunder" aria-labelledby="catatan-komparasi">
+      <h2 id="catatan-komparasi" class="judul-seksi" style="font-size: 1rem;">Catatan Hasil Hitungan.</h2>
+      <p style="font-size: 0.875rem; color: #475569; line-height: 1.65; margin-top: 6px;">
+        Angka hasil hitung adalah kira-kira biaya punya mobil. Nilai turun harga pakai patokan pasar umum. Biaya bensin ikut jarak tempuh yang Anda isi. Ongkos servis bisa beda tiap bengkel. Gunakan hasil ini sebagai bekal sebelum beli mobil.
+      </p>
     </section>
   </main>
 
@@ -301,7 +312,7 @@
             <img src="assets/aistudio/41e99c64-bb56-4a49-b805-25ba389725f0_removalai_preview_e589ba91.png" alt="Logo Ravenmille dengan siluet mobil dan jalan" class="brand-logo-img">
           </div>
           <p class="footer-desc">
-            Situs ini membantu Anda menghitung biaya memiliki mobil secara nyata. Anda juga bisa mengecek risiko mobil bekas sebelum membeli.
+            Situs ini bantu Anda hitung biaya punya mobil. Anda juga bisa cek risiko mobil bekas sebelum beli.
           </p>
         </div>
 
@@ -328,7 +339,7 @@
       </div>
 
       <div class="footer-bottom">
-        <p>© 2026 Ravenmille Indonesia. Panduan biaya dan risiko mobil di Indonesia.</p>
+        <p>© 2026 Ravenmille Indonesia. Panduan biaya punya mobil.</p>
         <button type="button" class="footer-link footer-scroll-top" style="color: #fbbf24; font-weight: 800;">Kembali ke atas ↑</button>
       </div>
     </div>

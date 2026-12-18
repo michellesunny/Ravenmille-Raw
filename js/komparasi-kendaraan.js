@@ -76,7 +76,7 @@
 
   function updateFuelLabel(slotKey) {
     var isEV = el(slotKey + '-bbm-jenis').value === 'listrik';
-    el(slotKey + '-label-efisiensi').textContent = isEV ? 'Efisiensi Energi (km/kWh)' : 'Konsumsi BBM (km/liter)';
+    el(slotKey + '-label-efisiensi').textContent = isEV ? 'Irit Listrik (km/kWh)' : 'Irit BBM (km/liter)';
   }
 
   function populatePresetSelects() {
@@ -160,19 +160,19 @@
     var cheaper = t1 <= t2 ? v1.name : v2.name;
 
     el('komparasi-ringkasan-teks').textContent =
-      'Anda membandingkan ' + v1.name + ' dan ' + v2.name + ' selama ' + state.periodYears + ' tahun. ' +
-      'Perkiraan awal menunjukkan ' + cheaper + ' lebih hemat sekitar ' + ui.formatIDR(diff) + '.';
+      'Anda adu ' + v1.name + ' dan ' + v2.name + ' untuk ' + state.periodYears + ' tahun. ' +
+      'Kira-kira awal ' + cheaper + ' lebih hemat ' + ui.formatIDR(diff) + '.';
   }
 
   function submitComparison() {
     var errorBanner = el('komparasi-error-banner');
     errorBanner.hidden = true;
 
-    var v1 = collectSlotData('kandidat1', 'Kendaraan A');
-    var v2 = collectSlotData('kandidat2', 'Kendaraan B');
+    var v1 = collectSlotData('kandidat1', 'Mobil A');
+    var v2 = collectSlotData('kandidat2', 'Mobil B');
 
     if (v1.price <= 0 || v2.price <= 0) {
-      errorBanner.textContent = 'Pastikan harga beli kedua mobil lebih besar dari Rp 0.';
+      errorBanner.textContent = 'Pastikan harga beli dua mobil lebih dari Rp 0.';
       errorBanner.hidden = false;
       return;
     }
