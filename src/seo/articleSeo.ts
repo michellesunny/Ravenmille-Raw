@@ -330,7 +330,18 @@ export function sanitizeArticleBodyHtml(rawContent: string, articleTitle: string
     return `<h${level}${clsAttr}>${inner}</h${level}>`;
   });
 
-  // Remove empty paragraphs created by Google Docs blank lines
+  // Remove empty paragraphs created by Google Docs blank lines & split double <br> into separate <p> blocks
+  html = html.replace(/(<p\b[^>]*>)([\s\S]*?)<\/p>/gi, (_m, openTag, inner) => {
+    if (/(?:<br\s*\/?>\s*){2,}/i.test(inner)) {
+      return inner
+        .split(/(?:<br\s*\/?>\s*){2,}/i)
+        .map((part: string) => part.trim())
+        .filter(Boolean)
+        .map((part: string) => `${openTag}${part}</p>`)
+        .join('');
+    }
+    return `${openTag}${inner}</p>`;
+  });
   html = html.replace(/<p\b[^>]*>(?:\s|&nbsp;|&#160;)*<\/p>/gi, '');
 
   // Rewrite legacy Ravenmille GitHub Pages anchors & keep meaningful anchor text
@@ -486,8 +497,8 @@ function renderRelatedSectionHtml(related: NewsArticle[]): string {
   return (
     '<section id="artikel-terkait-section" aria-label="Artikel otomotif terkait" style="display: flex; flex-direction: column; gap: 16px;">' +
       '<div>' +
-        '<span class="meta-kicker">Baca Juga</span>' +
-        '<h2 class="judul-seksi" style="margin-top: 4px;">Artikel Otomotif Terkait</h2>' +
+        '<span class="meta-kicker">Baca Juga.</span>' +
+        '<h2 class="judul-seksi" style="margin-top: 4px;">Ulasan Mobil Lain.</h2>' +
       '</div>' +
       `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">${cards}</div>` +
     '</section>'
@@ -578,20 +589,19 @@ export function renderArticleIntoTemplate(
   let aboutIntro: string;
   if (topicLower) {
     aboutIntro = formattedDate
-      ? `Artikel bertopik ${topicLower} ini terbit pada ${formattedDate}.`
-      : `Artikel bertopik ${topicLower} ini dibuat untuk calon pembeli mobil.`;
+      ? `Ulasan bertopik ${topicLower} ini terbit pada ${formattedDate}.`
+      : `Ulasan bertopik ${topicLower} ini dibuat untuk bantu Anda beli mobil.`;
   } else {
     aboutIntro = formattedDate
-      ? `Artikel ini terbit pada ${formattedDate}.`
-      : 'Artikel ini dibuat untuk calon pembeli mobil.';
+      ? `Ulasan ini terbit pada ${formattedDate} untuk bantu Anda.`
+      : 'Teks ini dibuat khusus untuk bantu Anda saat mau beli mobil.';
   }
   const aboutParagraph =
-    `${aboutIntro} Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ` +
-    'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' +
-    'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' +
-    'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' +
-    'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' +
-    'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
+    `${aboutIntro} Anda bisa cek hitung biaya rutin mobil tiap bulan sejak awal. ` +
+    'Kabar di dalam teks ini bantu Anda nilai harga pasar mobil. ' +
+    'Pakai poin ini agar Anda tidak salah pilih unit bekas bagus. ' +
+    'Baca tiap tips penting dulu saat Anda mau cek fisik unit. ' +
+    'Tiap ulasan hadir agar niat beli mobil jadi jauh lebih aman.';
   const aboutSectionHtml =
     '<section id="tentang-artikel-ini" class="kartu-utama" aria-labelledby="tentang-artikel-heading">' +
       '<h2 id="tentang-artikel-heading" class="judul-seksi" style="font-size: 1.1rem;">Tentang artikel ini</h2>' +
@@ -661,7 +671,7 @@ export function renderNotFoundIntoTemplate(templateHtml: string): string {
     '<article id="detail-berita-artikel" data-ssr-article-id="not-found">' +
       '<div class="kartu-utama artikel-detail-body" style="text-align: center;">' +
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' +
-        '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' +
+        '<p class="teks-pengantar" style="margin: 0 auto 18px;">Teks tidak ada. Pos ini belum terbit atau sudah dihapus.</p>' +
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' +
           '<a href="berita-otomotif.html" class="btn btn-primary">Berita</a>' +
           '<a href="kalkulator-tco.html" class="btn btn-secondary">Kalkulator</a>' +

@@ -473,7 +473,18 @@
       var sanitizedHtml = '';
 
       if (hasHtmlTags) {
-        sanitizedHtml = ui.sanitizeRichHtml(raw, opts);
+        var preparedRaw = raw.replace(/(<p\b[^>]*>)([\s\S]*?)<\/p>/gi, function (m, openTag, inner) {
+          if (/(?:<br\s*\/?>\s*){2,}/i.test(inner)) {
+            return inner
+              .split(/(?:<br\s*\/?>\s*){2,}/i)
+              .map(function (part) { return part.trim(); })
+              .filter(Boolean)
+              .map(function (part) { return openTag + part + '</p>'; })
+              .join('');
+          }
+          return m;
+        });
+        sanitizedHtml = ui.sanitizeRichHtml(preparedRaw, opts);
       } else {
         sanitizedHtml = raw
           .split(/\n+/)

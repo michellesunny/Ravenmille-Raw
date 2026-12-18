@@ -217,6 +217,12 @@ function rm_sanitize_body_html(string $rawContent, string $articleTitle): string
   $html = trim($rawContent);
   if ($html === '') return '';
 
+  $hasTags = (bool)preg_match('/<(?:p|h[1-6]|ul|ol|li|table|div|blockquote|img|strong|b|em|i|a)\b/i', $html);
+  if (!$hasTags) {
+    $paras = array_values(array_filter(array_map('trim', (array)preg_split('/\n+/', $html))));
+    return implode('', array_map(fn($p) => '<p>' . htmlspecialchars($p, ENT_QUOTES, 'UTF-8') . '</p>', $paras));
+  }
+
   $html = (string)preg_replace('/<(script|style|iframe|object|embed|svg|form|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i', '', $html);
   $html = (string)preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
   $html = (string)preg_replace('/<h1(\b[^>]*)>/i', '<h2$1>', $html);
@@ -248,6 +254,13 @@ function rm_sanitize_body_html(string $rawContent, string $articleTitle): string
     return '<h' . $level . $clsAttr . '>' . $m[3] . '</h' . $level . '>';
   }, $html);
 
+  $html = (string)preg_replace_callback('/(<p\b[^>]*>)([\s\S]*?)<\/p>/i', function ($m) {
+    if (preg_match('/(?:<br\s*\/?>\s*){2,}/i', $m[2])) {
+      $parts = array_values(array_filter(array_map('trim', (array)preg_split('/(?:<br\s*\/?>\s*){2,}/i', $m[2]))));
+      return implode('', array_map(fn($part) => $m[1] . $part . '</p>', $parts));
+    }
+    return $m[0];
+  }, $html);
   $html = (string)preg_replace('/<p\b[^>]*>(?:\s|&nbsp;|&#160;)*<\/p>/i', '', $html);
 
   $html = (string)preg_replace_callback('/<a\b([^>]*?)href=["\']([^"\']+)["\']([^>]*)>([\s\S]*?)<\/a>/i', function ($m) {
@@ -338,7 +351,7 @@ if (count($rows) === 0) {
     '<article id="detail-berita-artikel" data-ssr-article-id="not-found">' .
       '<div class="kartu-utama artikel-detail-body" style="text-align: center;">' .
         '<h1 class="judul-halaman" style="margin-bottom: 10px;">Artikel Tidak Ditemukan</h1>' .
-        '<p class="teks-pengantar" style="margin: 0 auto 18px;">Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.</p>' .
+        '<p class="teks-pengantar" style="margin: 0 auto 18px;">Teks tidak ada. Pos ini belum terbit atau sudah dihapus.</p>' .
         '<div class="mobile-stack-actions" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">' .
           '<a href="berita-otomotif.html" class="btn btn-primary">Berita</a>' .
           '<a href="kalkulator-tco.html" class="btn btn-secondary">Kalkulator</a>' .
@@ -448,7 +461,7 @@ if (count($related) > 0) {
   }
   $relatedHtml =
     '<section id="artikel-terkait-section" aria-label="Artikel otomotif terkait" style="display: flex; flex-direction: column; gap: 16px;">' .
-      '<div><span class="meta-kicker">Baca Juga</span><h2 class="judul-seksi" style="margin-top: 4px;">Artikel Otomotif Terkait</h2></div>' .
+      '<div><span class="meta-kicker">Baca Juga.</span><h2 class="judul-seksi" style="margin-top: 4px;">Ulasan Mobil Lain.</h2></div>' .
       '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">' . $cards . '</div>' .
     '</section>';
 }
@@ -457,20 +470,19 @@ $formattedDate = rm_format_date_id($article['created_at'] ?? null);
 $topicLower = mb_strtolower(rm_extract_article_topic($article), 'UTF-8');
 if ($topicLower !== '') {
   $aboutIntro = $formattedDate !== ''
-    ? 'Artikel bertopik ' . $topicLower . ' ini terbit pada ' . $formattedDate . '.'
-    : 'Artikel bertopik ' . $topicLower . ' ini dibuat untuk calon pembeli mobil.';
+    ? 'Ulasan bertopik ' . $topicLower . ' ini terbit pada ' . $formattedDate . '.'
+    : 'Ulasan bertopik ' . $topicLower . ' ini dibuat untuk bantu Anda beli mobil.';
 } else {
   $aboutIntro = $formattedDate !== ''
-    ? 'Artikel ini terbit pada ' . $formattedDate . '.'
-    : 'Artikel ini dibuat untuk calon pembeli mobil.';
+    ? 'Ulasan ini terbit pada ' . $formattedDate . ' untuk bantu Anda.'
+    : 'Teks ini dibuat khusus untuk bantu Anda saat mau beli mobil.';
 }
 $aboutParagraph =
-  $aboutIntro . ' Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ' .
-  'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' .
-  'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' .
-  'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' .
-  'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' .
-  'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
+  $aboutIntro . ' Anda bisa cek hitung biaya rutin mobil tiap bulan sejak awal. ' .
+  'Kabar di dalam teks ini bantu Anda nilai harga pasar mobil. ' .
+  'Pakai poin ini agar Anda tidak salah pilih unit bekas bagus. ' .
+  'Baca tiap tips penting dulu saat Anda mau cek fisik unit. ' .
+  'Tiap ulasan hadir agar niat beli mobil jadi jauh lebih aman.';
 $aboutHtml =
   '<section id="tentang-artikel-ini" class="kartu-utama" aria-labelledby="tentang-artikel-heading">' .
     '<h2 id="tentang-artikel-heading" class="judul-seksi" style="font-size: 1.1rem;">Tentang artikel ini</h2>' .

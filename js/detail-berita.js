@@ -330,21 +330,20 @@
     var introSentence;
     if (topicLower) {
       introSentence = formattedDate
-        ? 'Artikel bertopik ' + topicLower + ' ini terbit pada ' + formattedDate + '.'
-        : 'Artikel bertopik ' + topicLower + ' ini dibuat untuk calon pembeli mobil.';
+        ? 'Ulasan bertopik ' + topicLower + ' ini terbit pada ' + formattedDate + '.'
+        : 'Ulasan bertopik ' + topicLower + ' ini dibuat untuk bantu Anda beli mobil.';
     } else {
       introSentence = formattedDate
-        ? 'Artikel ini terbit pada ' + formattedDate + '.'
-        : 'Artikel ini dibuat untuk calon pembeli mobil.';
+        ? 'Ulasan ini terbit pada ' + formattedDate + ' untuk bantu Anda.'
+        : 'Teks ini dibuat khusus untuk bantu Anda saat mau beli mobil.';
     }
     para.textContent =
       introSentence + ' ' +
-      'Tulisan ini memberi panduan praktis bagi calon pembeli mobil. ' +
-      'Anda bisa memahami hitungan biaya rutin sebelum membeli unit. ' +
-      'Informasi di dalamnya membantu Anda menilai risiko dan harga wajar. ' +
-      'Gunakan catatan ini untuk membandingkan pilihan mobil secara lebih tenang. ' +
-      'Baca poin penting di atas sebelum Anda melihat unit secara langsung. ' +
-      'Semua ulasan disusun agar keputusan beli mobil terasa lebih aman.';
+      'Anda bisa cek hitung biaya rutin mobil tiap bulan sejak awal. ' +
+      'Kabar di dalam teks ini bantu Anda nilai harga pasar mobil. ' +
+      'Pakai poin ini agar Anda tidak salah pilih unit bekas bagus. ' +
+      'Baca tiap tips penting dulu saat Anda mau cek fisik unit. ' +
+      'Tiap ulasan hadir agar niat beli mobil jadi jauh lebih aman.';
   }
 
   async function loadRelatedArticles(currentId) {
@@ -389,8 +388,8 @@
 
       section.innerHTML =
         '<div>' +
-          '<span class="meta-kicker">Baca Juga</span>' +
-          '<h2 class="judul-seksi" style="margin-top: 4px;">Artikel Otomotif Terkait</h2>' +
+          '<span class="meta-kicker">Baca Juga.</span>' +
+          '<h2 class="judul-seksi" style="margin-top: 4px;">Ulasan Mobil Lain.</h2>' +
         '</div>' +
         '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">' +
           cardsHtml +
@@ -428,7 +427,7 @@
     }
 
     if (!id) {
-      renderNotFound(container, 'Tautan artikel tidak lengkap atau ID artikel tidak ditemukan.');
+      renderNotFound(container, 'Link teks kurang lengkap. ID pos tidak ada di sini.');
       return;
     }
 
@@ -451,7 +450,7 @@
       }
     }
 
-    renderNotFound(container, 'Artikel tidak ditemukan, belum dipublikasikan, atau telah dihapus.');
+    renderNotFound(container, 'Teks tidak ada. Pos ini belum terbit atau sudah dihapus.');
   }
 
   document.addEventListener('DOMContentLoaded', loadDetail);
